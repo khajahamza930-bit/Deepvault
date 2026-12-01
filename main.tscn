@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://bs72ogkvdd7d6" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/proto_controller.tscn" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://bw6k0iydrwp6g" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/proto_controller.gd" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://db17ryjlr0qc1" path="res://brackeys_3d_game_assets/import_examples/chest_gold/chest_gold.glb" id="3_h2yge"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -85,3 +86,6 @@ size = Vector3(4.7906494, 1.5793946, 0.4740967)
 [node name="ProtoController" parent="." unique_id=1125360201 instance=ExtResource("1_ig7tw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36037445, -0.29556084, -0.44257164)
 script = ExtResource("2_0xm2m")
+
+[node name="chest_gold2" parent="." unique_id=1704541523 instance=ExtResource("3_h2yge")]
+transform = Transform3D(0.63722384, 0, 0, 0, 0.6467455, 0, 0, 0, 0.54767805, 2.733479, 2.1457672e-06, -2.4237132)
