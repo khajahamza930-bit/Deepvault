@@ -1,3 +1,16 @@
 [gd_scene format=3 uid="uid://bhba2nmtthtyh"]
 
 [node name="Main" type="Node3D" unique_id=929596719]
+
+[node name="floor" type="CSGBox3D" parent="." unique_id=1155409345]
+transform = Transform3D(40.158, 0, 0, 0, 9.047, 0, 0, 0, 10, 0, 0, 0)
+use_collision = true
+size = Vector3(28.113485, 5.4, 100)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="floor" unique_id=23417429]
+transform = Transform3D(0.9999683, 0, 0, 0, 0.9999991, 0, 0, 0, 0.99995464, 0.30110857, 8.162977, 0.63596755)
+size = Vector3(1, 8, 18.6)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="floor" unique_id=402979233]
+transform = Transform3D(0.999976, 0, 0, 0, 0.9853529, 0.1705133, 0, -0.17051747, 0.9853206, -9.977179, 8.162977, 0)
+size = Vector3(8.754822, 10.532593, 1)
