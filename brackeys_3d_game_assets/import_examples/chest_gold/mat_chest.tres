@@ -1,6 +1,7 @@
 [gd_resource type="StandardMaterial3D" format=3 uid="uid://bn6mwn62lg6cc"]
 
-[ext_resource type="Texture2D" uid="uid://dahssigt46rqd" path="res://brackeys_3d_game_assets/import_examples/chest_gold/chest_texture.png" id="1_xj6uq"]
+[ext_resource type="Texture2D" uid="uid://husxmw4ms453" path="res://brackeys_3d_game_assets/import_examples/barrel/barrel_texture.png" id="1_xj6uq"]
 
 [resource]
+albedo_color = Color(0.60400474, 0.73546994, 0.5622182, 1)
 albedo_texture = ExtResource("1_xj6uq")

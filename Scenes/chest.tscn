@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://b8uy5hyrd5dkp"]
+
+[ext_resource type="PackedScene" uid="uid://db17ryjlr0qc1" path="res://brackeys_3d_game_assets/import_examples/chest_gold/chest_gold.glb" id="1_lyb87"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l3c5t"]
+size = Vector3(1.6162109, 1, 1)
+
+[node name="chest" type="StaticBody3D" unique_id=566100165]
+
+[node name="chest_gold2" parent="." unique_id=990179446 instance=ExtResource("1_lyb87")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=363536350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_l3c5t")
