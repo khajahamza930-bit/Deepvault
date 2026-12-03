@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://oo61kafyl7f5"
-path="res://.godot/imported/dungeon_albedo.png-29f4708c0c7a199df56a73abaae80cd3.ctex"
+path="res://.godot/imported/dungeon_albedo.png-ef63ce44375314919c99a188ef126f51.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://brackeys_3d_game_assets/dungeon_assets/dungeon_albedo.png"
-dest_files=["res://.godot/imported/dungeon_albedo.png-29f4708c0c7a199df56a73abaae80cd3.ctex"]
+source_file="res://brackeys_3d_game_assets/dungeon_assets/building/dungeon_albedo.png"
+dest_files=["res://.godot/imported/dungeon_albedo.png-ef63ce44375314919c99a188ef126f51.ctex"]
 
 [params]
 
