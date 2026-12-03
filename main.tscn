@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" uid="uid://b8yggca7r0f2j" path="res://brackeys_3d_game_assets/dungeon_assets/props/table_medium.glb" id="15_yaehf"]
 [ext_resource type="PackedScene" uid="uid://tv0mrgkmbfj5" path="res://brackeys_3d_game_assets/dungeon_assets/props/chair.glb" id="16_074og"]
 [ext_resource type="PackedScene" uid="uid://d0e3u4y8xdas0" path="res://brackeys_3d_game_assets/dungeon_assets/props/torch_mounted.glb" id="17_yaehf"]
+[ext_resource type="PackedScene" uid="uid://dk3j7pas67t0x" path="res://brackeys_3d_game_assets/dungeon_assets/props/banner_mounted.glb" id="18_cegan"]
+[ext_resource type="PackedScene" uid="uid://cwhgo3bshfbgv" path="res://brackeys_3d_game_assets/dungeon_assets/props/sword_shield.glb" id="19_82xsv"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -367,3 +369,18 @@ shape = SubResource("BoxShape3D_l3c5t")
 
 [node name="torch_mounted2" parent="Decor" unique_id=221885745 instance=ExtResource("17_yaehf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, 0.5)
+
+[node name="torch_mounted3" parent="Decor" unique_id=1189813033 instance=ExtResource("17_yaehf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 0.5)
+
+[node name="torch_mounted4" parent="Decor" unique_id=449699679 instance=ExtResource("17_yaehf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, 15.5)
+
+[node name="torch_mounted5" parent="Decor" unique_id=1818608512 instance=ExtResource("17_yaehf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 15.5)
+
+[node name="banner_mounted" parent="Decor" unique_id=1318493080 instance=ExtResource("18_cegan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0.5)
+
+[node name="sword_shield" parent="Decor" unique_id=162567750 instance=ExtResource("19_82xsv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.5)
