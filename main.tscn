@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://h6jelt0nswfr" path="res://brackeys_3d_game_assets/dungeon_assets/props/chest_gold.glb" id="14_2cqfq"]
 [ext_resource type="PackedScene" uid="uid://b8yggca7r0f2j" path="res://brackeys_3d_game_assets/dungeon_assets/props/table_medium.glb" id="15_yaehf"]
 [ext_resource type="PackedScene" uid="uid://tv0mrgkmbfj5" path="res://brackeys_3d_game_assets/dungeon_assets/props/chair.glb" id="16_074og"]
+[ext_resource type="PackedScene" uid="uid://bry72bl8adrq6" path="res://chest_pickup.tscn" id="16_qsp4k"]
 [ext_resource type="PackedScene" uid="uid://d0e3u4y8xdas0" path="res://brackeys_3d_game_assets/dungeon_assets/props/torch_mounted.glb" id="17_yaehf"]
 [ext_resource type="PackedScene" uid="uid://dk3j7pas67t0x" path="res://brackeys_3d_game_assets/dungeon_assets/props/banner_mounted.glb" id="18_cegan"]
 [ext_resource type="PackedScene" uid="uid://cwhgo3bshfbgv" path="res://brackeys_3d_game_assets/dungeon_assets/props/sword_shield.glb" id="19_82xsv"]
@@ -304,6 +305,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 6)
 [node name="chair3" parent="Props" unique_id=1912033700 instance=ExtResource("16_074og")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10, 0, 10)
 
+[node name="ChestPickup" parent="Props" unique_id=1716986976 instance=ExtResource("16_qsp4k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 11)
+
 [node name="FloorCollision" type="StaticBody3D" parent="." unique_id=804635011]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FloorCollision" unique_id=1079258840]
@@ -434,13 +438,14 @@ text = "YOU DIED"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CoinLable" type="Label" parent="HUD" unique_id=1126870996]
+[node name="CoinLabel" type="Label" parent="HUD" unique_id=1126870996]
 offset_right = 40.0
 offset_bottom = 23.0
 theme_override_font_sizes/font_size = 32
 text = "Coin: 0"
 
 [node name="Treasure" type="Node3D" parent="." unique_id=528714434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
 
 [node name="Coin" parent="Treasure" unique_id=1609323329 instance=ExtResource("28_xuqvo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 6)
