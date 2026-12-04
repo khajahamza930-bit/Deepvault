@@ -2,8 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://bs72ogkvdd7d6" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/proto_controller.tscn" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://bw6k0iydrwp6g" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/proto_controller.gd" id="2_0xm2m"]
-[ext_resource type="PackedScene" uid="uid://b8uy5hyrd5dkp" path="res://Scenes/chest.tscn" id="3_h2yge"]
-[ext_resource type="PackedScene" uid="uid://dlb6bdi7ru2td" path="res://Scenes/barrel.tscn" id="4_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://bi8yl2ab3yc7a" path="res://brackeys_3d_game_assets/dungeon_assets/building/wall.glb" id="5_lquwl"]
 [ext_resource type="PackedScene" uid="uid://dtqm8hxsirosj" path="res://brackeys_3d_game_assets/dungeon_assets/building/wall_corner.glb" id="6_7mycd"]
 [ext_resource type="PackedScene" uid="uid://cj02bmr34g66e" path="res://brackeys_3d_game_assets/dungeon_assets/building/floor_stone.glb" id="7_272bh"]
@@ -21,8 +19,13 @@
 [ext_resource type="PackedScene" uid="uid://cwhgo3bshfbgv" path="res://brackeys_3d_game_assets/dungeon_assets/props/sword_shield.glb" id="19_82xsv"]
 [ext_resource type="PackedScene" uid="uid://c0dkvoowhulr6" path="res://brackeys_3d_game_assets/dungeon_assets/props/candles.glb" id="20_getpj"]
 [ext_resource type="PackedScene" uid="uid://b2ur5w4ekreuo" path="res://brackeys_3d_game_assets/dungeon_assets/props/plate_food.glb" id="21_ryguw"]
+[ext_resource type="Script" uid="uid://daall8tyd20wh" path="res://zombie.gd" id="22_0odxb"]
+[ext_resource type="PackedScene" uid="uid://b8oq1na7f78f8" path="res://brackeys_3d_game_assets/zombie/zombie.glb" id="22_d13ii"]
 [ext_resource type="Script" uid="uid://bke11kcc6vqep" path="res://ceiling.gd" id="22_ryguw"]
+[ext_resource type="Script" uid="uid://bxjykwo86j15y" path="res://brackeys_3d_game_assets/zombie/zombie_anim.gd" id="23_1u8w0"]
 [ext_resource type="PackedScene" uid="uid://u2enpf44r0v4" path="res://brackeys_3d_game_assets/dungeon_assets/building/ceiling.glb" id="23_d13ii"]
+[ext_resource type="PackedScene" uid="uid://bnuliypl0vhj5" path="res://brackeys_3d_game_assets/zombie/zombie_idle.glb" id="24_1u8w0"]
+[ext_resource type="PackedScene" uid="uid://bkdfhqm4qhl6g" path="res://brackeys_3d_game_assets/zombie/zombie_run.glb" id="26_lswn8"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -39,6 +42,10 @@ glow_enabled = true
 [sub_resource type="BoxShape3D" id="BoxShape3D_l3c5t"]
 size = Vector3(44, 1, 16)
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l3c5t"]
+radius = 0.4
+height = 1.8
+
 [node name="Main" type="Node3D" unique_id=929596719]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=338000561]
@@ -49,67 +56,6 @@ transform = Transform3D(-0.90885913, 0.361222, -0.20855163, 2.780595e-08, 0.4999
 light_energy = 0.5
 shadow_enabled = true
 
-[node name="floor" type="CSGBox3D" parent="." unique_id=1155409345]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
-visible = false
-use_collision = true
-size = Vector3(30, 0.2, 20)
-
-[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=44052060]
-visible = false
-use_collision = true
-
-[node name="back" type="CSGBox3D" parent="CSGCombiner3D" unique_id=253309091]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -4)
-size = Vector3(12, 3, 0.4)
-
-[node name="window" type="CSGBox3D" parent="CSGCombiner3D/back" unique_id=942208780]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.3, 0)
-operation = 2
-size = Vector3(1.2, 1, 1)
-
-[node name="Front" type="CSGBox3D" parent="CSGCombiner3D" unique_id=729498360]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
-size = Vector3(12, 3, 0.4)
-
-[node name="Door" type="CSGBox3D" parent="CSGCombiner3D/Front" unique_id=547893375]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.5, 0)
-operation = 2
-size = Vector3(2, 2.2, 1)
-
-[node name="Left" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1309119905]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, 0)
-size = Vector3(0.4, 3, 8)
-
-[node name="Right" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1163545902]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, 0)
-size = Vector3(0.4, 3, 8)
-
-[node name="Partition" type="CSGBox3D" parent="CSGCombiner3D" unique_id=675263594]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8409214, 1, -1.5)
-size = Vector3(4, 2, 0.5)
-
-[node name="Pillar" type="CSGCylinder3D" parent="CSGCombiner3D" unique_id=1827660845]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.25, -0.5)
-radius = 0.3
-height = 2.5
-
-[node name="PorchBase" type="CSGBox3D" parent="CSGCombiner3D" unique_id=814178813]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.15, 5.95)
-size = Vector3(5, 0.3, 3.5)
-
-[node name="PorchLeft" type="CSGBox3D" parent="CSGCombiner3D" unique_id=249177032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0.9387329, 5.95)
-size = Vector3(0.5, 1.2774658, 3.5)
-
-[node name="PorchRight" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1952041318]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.9052246, 5.95)
-size = Vector3(0.5, 1.2104492, 3.5)
-
-[node name="step" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1562076028]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8927612, 0.78969723, 7.8370485)
-size = Vector3(4.7906494, 1.5793946, 0.4740967)
-
 [node name="ProtoController" parent="." unique_id=1125360201 instance=ExtResource("1_ig7tw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, 12)
 script = ExtResource("2_0xm2m")
@@ -118,14 +64,6 @@ input_right = "move_right"
 input_forward = "move_up"
 input_back = "move_down"
 input_jump = "jump"
-
-[node name="chest" parent="." unique_id=566100165 instance=ExtResource("3_h2yge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1687474, 2.3841858e-07, -2.6404045)
-visible = false
-
-[node name="Barrel" parent="." unique_id=858839070 instance=ExtResource("4_1bvp3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8101673, 3.5762787e-07, 2.4478426)
-visible = false
 
 [node name="Building" type="Node3D" parent="." unique_id=134961135]
 
@@ -437,3 +375,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 8)
 light_color = Color(1, 0.6901961, 0.3764706, 1)
 light_energy = 2.0
 omni_range = 8.0
+
+[node name="Enemies" type="Node3D" parent="." unique_id=1909480871]
+
+[node name="Zombie" type="CharacterBody3D" parent="Enemies" unique_id=1371488098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
+script = ExtResource("22_0odxb")
+
+[node name="Model" parent="Enemies/Zombie" unique_id=1872558337 instance=ExtResource("22_d13ii")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
+script = ExtResource("23_1u8w0")
+idle_scene = ExtResource("24_1u8w0")
+run_scene = ExtResource("26_lswn8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/Zombie" unique_id=70883566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_l3c5t")
