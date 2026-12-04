@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dqabr4dupynyk"]
+
+[ext_resource type="Script" uid="uid://cnbwgux6qd3m1" path="res://coin.gd" id="1_0t63x"]
+[ext_resource type="PackedScene" uid="uid://xg4mjxpsuqwf" path="res://brackeys_3d_game_assets/dungeon_assets/props/coin_stack.glb" id="2_v7riw"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_l3c5t"]
+radius = 0.6
+
+[node name="Coin" type="Area3D" unique_id=1609323329]
+script = ExtResource("1_0t63x")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1062715736]
+shape = SubResource("SphereShape3D_l3c5t")
+
+[node name="coin_stack" parent="." unique_id=1763424545 instance=ExtResource("2_v7riw")]

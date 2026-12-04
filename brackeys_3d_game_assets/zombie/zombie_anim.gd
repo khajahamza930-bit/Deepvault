@@ -31,6 +31,12 @@ func add_clip(library, scene, clip_name):
 			if n != "RESET":
 				var anim = other_player.get_animation(n).duplicate()
 				anim.loop_mode = Animation.LOOP_LINEAR
+				# remove position tracks so the model stays on its body
+				var i = anim.get_track_count() - 1
+				while i >= 0:
+					if anim.track_get_type(i) == Animation.TYPE_POSITION_3D:
+						anim.remove_track(i)
+					i -= 1
 				library.add_animation(clip_name, anim)
 				break
 	other.free()

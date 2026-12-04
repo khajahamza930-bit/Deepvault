@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bhba2nmtthtyh"]
 
+[ext_resource type="Script" uid="uid://cauhfrrrjjarb" path="res://main.gd" id="1_a6jrf"]
 [ext_resource type="PackedScene" uid="uid://bs72ogkvdd7d6" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/proto_controller.tscn" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://bw6k0iydrwp6g" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/proto_controller.gd" id="2_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://bi8yl2ab3yc7a" path="res://brackeys_3d_game_assets/dungeon_assets/building/wall.glb" id="5_lquwl"]
@@ -26,6 +27,7 @@
 [ext_resource type="PackedScene" uid="uid://u2enpf44r0v4" path="res://brackeys_3d_game_assets/dungeon_assets/building/ceiling.glb" id="23_d13ii"]
 [ext_resource type="PackedScene" uid="uid://bnuliypl0vhj5" path="res://brackeys_3d_game_assets/zombie/zombie_idle.glb" id="24_1u8w0"]
 [ext_resource type="PackedScene" uid="uid://bkdfhqm4qhl6g" path="res://brackeys_3d_game_assets/zombie/zombie_run.glb" id="26_lswn8"]
+[ext_resource type="PackedScene" uid="uid://dqabr4dupynyk" path="res://coin.tscn" id="28_xuqvo"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -47,6 +49,7 @@ radius = 0.4
 height = 1.8
 
 [node name="Main" type="Node3D" unique_id=929596719]
+script = ExtResource("1_a6jrf")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=338000561]
 environment = SubResource("Environment_0xm2m")
@@ -383,7 +386,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
 script = ExtResource("22_0odxb")
 
 [node name="Model" parent="Enemies/Zombie" unique_id=1872558337 instance=ExtResource("22_d13ii")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
 script = ExtResource("23_1u8w0")
 idle_scene = ExtResource("24_1u8w0")
 run_scene = ExtResource("26_lswn8")
@@ -391,3 +393,66 @@ run_scene = ExtResource("26_lswn8")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/Zombie" unique_id=70883566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_l3c5t")
+
+[node name="Zombie2" type="CharacterBody3D" parent="Enemies" unique_id=430482171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 8)
+script = ExtResource("22_0odxb")
+
+[node name="Model" parent="Enemies/Zombie2" unique_id=1026513779 instance=ExtResource("22_d13ii")]
+script = ExtResource("23_1u8w0")
+idle_scene = ExtResource("24_1u8w0")
+run_scene = ExtResource("26_lswn8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/Zombie2" unique_id=535655881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_l3c5t")
+
+[node name="Zombie3" type="CharacterBody3D" parent="Enemies" unique_id=909384807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 9)
+script = ExtResource("22_0odxb")
+
+[node name="Model" parent="Enemies/Zombie3" unique_id=598868826 instance=ExtResource("22_d13ii")]
+script = ExtResource("23_1u8w0")
+idle_scene = ExtResource("24_1u8w0")
+run_scene = ExtResource("26_lswn8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/Zombie3" unique_id=1043078180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_l3c5t")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=649710772]
+
+[node name="DeathLabel" type="Label" parent="HUD" unique_id=1599213576]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.6642645, 2.5268644e-06, 4.813075e-07, 1)
+theme_override_font_sizes/font_size = 72
+text = "YOU DIED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CoinLable" type="Label" parent="HUD" unique_id=1126870996]
+offset_right = 40.0
+offset_bottom = 23.0
+theme_override_font_sizes/font_size = 32
+text = "Coin: 0"
+
+[node name="Treasure" type="Node3D" parent="." unique_id=528714434]
+
+[node name="Coin" parent="Treasure" unique_id=1609323329 instance=ExtResource("28_xuqvo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 6)
+
+[node name="Coin2" parent="Treasure" unique_id=221309850 instance=ExtResource("28_xuqvo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1, 12)
+
+[node name="Coin3" parent="Treasure" unique_id=68651212 instance=ExtResource("28_xuqvo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 1, 10)
+
+[node name="Coin4" parent="Treasure" unique_id=1356298905 instance=ExtResource("28_xuqvo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1, 8)
+
+[node name="Coin5" parent="Treasure" unique_id=624834833 instance=ExtResource("28_xuqvo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1, 9)
