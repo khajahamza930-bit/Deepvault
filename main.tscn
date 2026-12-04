@@ -19,6 +19,10 @@
 [ext_resource type="PackedScene" uid="uid://d0e3u4y8xdas0" path="res://brackeys_3d_game_assets/dungeon_assets/props/torch_mounted.glb" id="17_yaehf"]
 [ext_resource type="PackedScene" uid="uid://dk3j7pas67t0x" path="res://brackeys_3d_game_assets/dungeon_assets/props/banner_mounted.glb" id="18_cegan"]
 [ext_resource type="PackedScene" uid="uid://cwhgo3bshfbgv" path="res://brackeys_3d_game_assets/dungeon_assets/props/sword_shield.glb" id="19_82xsv"]
+[ext_resource type="PackedScene" uid="uid://c0dkvoowhulr6" path="res://brackeys_3d_game_assets/dungeon_assets/props/candles.glb" id="20_getpj"]
+[ext_resource type="PackedScene" uid="uid://b2ur5w4ekreuo" path="res://brackeys_3d_game_assets/dungeon_assets/props/plate_food.glb" id="21_ryguw"]
+[ext_resource type="Script" uid="uid://bke11kcc6vqep" path="res://ceiling.gd" id="22_ryguw"]
+[ext_resource type="PackedScene" uid="uid://u2enpf44r0v4" path="res://brackeys_3d_game_assets/dungeon_assets/building/ceiling.glb" id="23_d13ii"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -384,3 +388,52 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0.5)
 
 [node name="sword_shield" parent="Decor" unique_id=162567750 instance=ExtResource("19_82xsv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.5)
+
+[node name="candles" parent="Decor" unique_id=2146559096 instance=ExtResource("20_getpj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1, 8)
+
+[node name="plate_food" parent="Decor" unique_id=78384874 instance=ExtResource("21_ryguw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1, 8)
+
+[node name="Ceiling" type="Node3D" parent="." unique_id=1816878201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+script = ExtResource("22_ryguw")
+ceiling_scene = ExtResource("23_d13ii")
+
+[node name="Lights" type="Node3D" parent="." unique_id=2069272906]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Lights" unique_id=491685331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, 2)
+light_color = Color(1, 0.6901961, 0.3764706, 1)
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="Lights" unique_id=1846049550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.2, 2)
+light_color = Color(1, 0.6901961, 0.3764706, 1)
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="OmniLight3D3" type="OmniLight3D" parent="Lights" unique_id=1008316206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, 14)
+light_color = Color(1, 0.6901961, 0.3764706, 1)
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="OmniLight3D4" type="OmniLight3D" parent="Lights" unique_id=1110842893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.2, 14)
+light_color = Color(1, 0.6901961, 0.3764706, 1)
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="OmniLight3D5" type="OmniLight3D" parent="Lights" unique_id=1962915196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3, 8)
+light_color = Color(1, 0.6901961, 0.3764706, 1)
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="OmniLight3D6" type="OmniLight3D" parent="Lights" unique_id=1706129510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 8)
+light_color = Color(1, 0.6901961, 0.3764706, 1)
+light_energy = 2.0
+omni_range = 8.0
