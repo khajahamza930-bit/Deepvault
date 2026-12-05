@@ -2,13 +2,22 @@ extends Node3D
 
 var coins = 0
 var total_coins = 0
+var player_health = 100
+var game_over = false
+
 var coin_label = null
+var health_bar = null
+var death_label = null
 
 func _ready():
-	# look for the label by its name anywhere inside Main
+	# look for the labels by their names anywhere inside Main
 	coin_label = find_child("CoinLabel", true, false)
+	health_bar = find_child("HealthBar", true, false)
+	death_label = find_child("DeathLabel", true, false)
 	if coin_label == null:
 		print("CoinLabel not found, check its name in the Scene panel")
+	if death_label != null:
+		death_label.visible = false
 
 	# add up the worth of everything in the coins group
 	for item in get_tree().get_nodes_in_group("coins"):
@@ -21,7 +30,30 @@ func add_coin(amount):
 	update_label()
 	if coins >= total_coins:
 		print("You found all the coins!")
+		# your YOU WIN code goes here
 
 func update_label():
 	if coin_label != null:
 		coin_label.text = "Coins: " + str(coins) + "/" + str(total_coins)
+
+# a zombie calls this when it bites the player
+func damage_player(amount):
+	if game_over:
+		return
+	player_health = max(0, player_health - amount)
+	if health_bar != null:
+		health_bar.value = player_health
+	if player_health <= 0:
+		player_died()
+
+func player_died():
+	game_over = true
+	print("Player is dead")
+	var player = get_node_or_null("ProtoController")
+	if player != null:
+		player.can_move = false
+	if death_label != null:
+		death_label.visible = true
+	# wait 2 seconds, then restart the level
+	await get_tree().create_timer(2.0).timeout
+	get_tree().reload_current_scene()
