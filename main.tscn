@@ -30,6 +30,8 @@
 [ext_resource type="PackedScene" uid="uid://bkdfhqm4qhl6g" path="res://brackeys_3d_game_assets/zombie/zombie_run.glb" id="26_lswn8"]
 [ext_resource type="PackedScene" uid="uid://dqabr4dupynyk" path="res://coin.tscn" id="28_xuqvo"]
 [ext_resource type="Script" uid="uid://botey5f5xt78g" path="res://dungeon_builder.gd" id="30_kq58d"]
+[ext_resource type="PackedScene" uid="uid://6v23vcykfxc1" path="res://brackeys_3d_game_assets/dungeon_assets/props/keg_decorated.glb" id="31_htxhm"]
+[ext_resource type="PackedScene" uid="uid://dlb6bdi7ru2td" path="res://Scenes/barrel.tscn" id="31_seu75"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -445,3 +447,4 @@ doorway_scene = ExtResource("9_4c57u")
 floor_stone_scene = ExtResource("7_272bh")
 floor_wood_scene = ExtResource("11_efxa6")
 ceiling_scene = ExtResource("23_d13ii")
+prop_scenes = Array[PackedScene]([ExtResource("17_yaehf"), ExtResource("17_yaehf"), ExtResource("19_82xsv"), ExtResource("20_getpj"), ExtResource("21_ryguw"), ExtResource("15_yaehf"), ExtResource("16_074og"), ExtResource("13_w48qg"), ExtResource("31_htxhm"), ExtResource("8_kek77"), ExtResource("31_seu75"), ExtResource("16_qsp4k"), ExtResource("18_cegan")])
