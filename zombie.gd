@@ -22,6 +22,10 @@ func _ready():
 		print("Player not found")
 
 func _physics_process(delta):
+	# a dead zombie does nothing
+	if dead:
+		return
+
 	# gravity
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -58,17 +62,17 @@ func _physics_process(delta):
 
 	move_and_slide()
 
-# the player's weapon will call this
+# the player's weapon calls this
 func take_damage(amount):
-	# 1. if the zombie is already dead, stop here (return)
-	# 2. take amount away from health
-	# 3. print the new health in the Output panel
-	# 4. if health is 0 or lower, call die()
-	take_damage(1)
-	take_damage(1)
-	take_damage(1)
+	# if the zombie is already dead, stop here
+	if dead:
+		return
+	health -= amount
+	print("Zombie health: ", health)
+	if health <= 0:
+		die()
 
 func die():
-	# 1. set dead to true
-	# 2. print a message
-	# 3. remove the zombie from the game (queue_free)
+	dead = true
+	print("Zombie died")
+	queue_free()

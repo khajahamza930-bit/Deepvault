@@ -34,8 +34,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
 
 [node name="Weapon" type="Node3D" parent="Head/Camera3D" unique_id=1051162662]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.35, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -0.35, -0.6)
 script = ExtResource("1_h2ggb")
 
 [node name="Blade" type="CSGBox3D" parent="Head/Camera3D/Weapon" unique_id=238201613]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39200002, -0.3419999, 1.5)
+transform = Transform3D(0.079990126, -0.0012565854, 0, 0.0012565854, 0.079990126, 0, 0, 0, 0.08, 0, 0, -0.45)

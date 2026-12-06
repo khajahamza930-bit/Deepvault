@@ -14,6 +14,7 @@ func _process(delta):
 		attack()
 
 func attack():
+	print("Attack pressed")
 	cooldown = COOLDOWN
 	# swing the weapon up and back down
 	var tween = create_tween()
@@ -21,7 +22,10 @@ func attack():
 	tween.tween_property(self, "rotation_degrees:x", 0, 0.2)
 	# check what the ray hits
 	ray.force_raycast_update()
+	print("Ray target: ", ray.target_position, " enabled: ", ray.enabled, " mask: ", ray.collision_mask)
+	print("Ray is hitting something: ", ray.is_colliding())
 	if ray.is_colliding():
 		var target = ray.get_collider()
+		print("Ray hit: ", target.name)
 		if target.has_method("take_damage"):
 			target.take_damage(DAMAGE)
