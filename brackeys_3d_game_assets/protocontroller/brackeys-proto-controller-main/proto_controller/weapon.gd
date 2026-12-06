@@ -2,11 +2,9 @@ extends Node3D
 
 const DAMAGE = 1
 const COOLDOWN = 0.5    # seconds between two swings
+const REACH = 3.0       # how far the sword reaches
 
 var cooldown = 0.0
-
-# the ray is the sibling of this node, so we go up one level to find it
-@onready var ray = $"../AttackRay"
 
 func _process(delta):
 	cooldown -= delta
@@ -14,18 +12,28 @@ func _process(delta):
 		attack()
 
 func attack():
-	print("Attack pressed")
 	cooldown = COOLDOWN
 	# swing the weapon up and back down
 	var tween = create_tween()
 	tween.tween_property(self, "rotation_degrees:x", -60, 0.1)
 	tween.tween_property(self, "rotation_degrees:x", 0, 0.2)
-	# check what the ray hits
-	ray.force_raycast_update()
-	print("Ray target: ", ray.target_position, " enabled: ", ray.enabled, " mask: ", ray.collision_mask)
-	print("Ray is hitting something: ", ray.is_colliding())
-	if ray.is_colliding():
-		var target = ray.get_collider()
-		print("Ray hit: ", target.name)
-		if target.has_method("take_damage"):
-			target.take_damage(DAMAGE)
+
+	# the weapon is inside the camera, so its parent is the camera
+	var camera = get_parent()
+	# the direction you are looking, flat on the floor
+	var forward = -camera.global_transform.basis.z
+	forward.y = 0
+	forward = forward.normalized()
+
+	# check every zombie
+	for zombie in get_tree().get_nodes_in_group("zombies"):
+		var to_zombie = zombie.global_position - camera.global_position
+		to_zombie.y = 0
+		var distance = to_zombie.length()
+		# too far away, skip this zombie
+		if distance > REACH:
+			continue
+		# 1 = straight ahead, 0 = to the side, negative = behind you
+		var in_front = forward.dot(to_zombie.normalized())
+		if in_front > 0.6:
+			zombie.take_damage(DAMAGE)
