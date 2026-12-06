@@ -10,6 +10,9 @@ var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var player = null
 var bite_timer = 0.0
 
+var health = 3
+var dead = false
+
 @onready var model = $Model
 
 func _ready():
@@ -54,3 +57,18 @@ func _physics_process(delta):
 		model.play_clip("idle")
 
 	move_and_slide()
+
+# the player's weapon will call this
+func take_damage(amount):
+	# 1. if the zombie is already dead, stop here (return)
+	# 2. take amount away from health
+	# 3. print the new health in the Output panel
+	# 4. if health is 0 or lower, call die()
+	take_damage(1)
+	take_damage(1)
+	take_damage(1)
+
+func die():
+	# 1. set dead to true
+	# 2. print a message
+	# 3. remove the zombie from the game (queue_free)

@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://b3e02pl8vpupd"]
+
+[ext_resource type="PackedScene" uid="uid://dh4fettpcwine" path="res://brackeys_3d_game_assets/dungeon_assets/building/pillar.glb" id="1_uglg7"]
+
+[node name="pillar2" unique_id=2040373123 instance=ExtResource("1_uglg7")]

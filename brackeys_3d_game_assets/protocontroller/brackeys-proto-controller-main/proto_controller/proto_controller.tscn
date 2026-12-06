@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bs72ogkvdd7d6"]
 
+[ext_resource type="Script" uid="uid://dpplbhrutclpr" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/weapon.gd" id="1_h2ggb"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iof21"]
 albedo_color = Color(0.91806, 0.575202, 0.222449, 1)
 
@@ -27,3 +29,13 @@ shape = SubResource("CapsuleShape3D_iof21")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=58143386]
+
+[node name="AttackRay" type="RayCast3D" parent="Head/Camera3D" unique_id=668015456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
+
+[node name="Weapon" type="Node3D" parent="Head/Camera3D" unique_id=1051162662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.35, -0.6)
+script = ExtResource("1_h2ggb")
+
+[node name="Blade" type="CSGBox3D" parent="Head/Camera3D/Weapon" unique_id=238201613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39200002, -0.3419999, 1.5)
