@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bs72ogkvdd7d6"]
 
 [ext_resource type="Script" uid="uid://dpplbhrutclpr" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/weapon.gd" id="1_h2ggb"]
+[ext_resource type="Script" uid="uid://srdgusdmqldj" path="res://brackeys_3d_game_assets/protocontroller/brackeys-proto-controller-main/proto_controller/flashlight.gd" id="2_2a7jq"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iof21"]
 albedo_color = Color(0.91806, 0.575202, 0.222449, 1)
@@ -39,3 +40,11 @@ script = ExtResource("1_h2ggb")
 
 [node name="Blade" type="CSGBox3D" parent="Head/Camera3D/Weapon" unique_id=238201613]
 transform = Transform3D(0.079990126, -0.0012565854, 0, 0.0012565854, 0.079990126, 0, 0, 0, 0.08, 0, 0, -0.45)
+
+[node name="Flashlight" type="SpotLight3D" parent="Head/Camera3D" unique_id=59724937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.9490196, 0.8156863, 1)
+light_energy = 3.0
+spot_range = 14.0
+spot_angle = 30.0
+script = ExtResource("2_2a7jq")
