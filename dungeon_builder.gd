@@ -8,6 +8,8 @@ extends Node3D
 @export var floor_stone_scene: PackedScene
 @export var floor_wood_scene: PackedScene
 @export var ceiling_scene: PackedScene
+# the script that makes a light flicker
+@export var flicker_script: Script
 # all the decoration files go in this list, the script finds them by file name
 @export var prop_scenes: Array[PackedScene] = []
 
@@ -306,7 +308,10 @@ func place_floor(kind, x, z):
 func place_light(x, z):
 	var light = OmniLight3D.new()
 	light.light_color = Color("ffb060")
-	light.light_energy = 2.0
-	light.omni_range = 8.0
+	light.light_energy = 1.2
+	light.omni_range = 6.0
+	# attach the flicker script, if assigned
+	if flicker_script != null:
+		light.set_script(flicker_script)
 	add_child(light)
 	light.position = Vector3(x, 3, z)
