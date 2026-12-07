@@ -60,6 +60,12 @@ size = Vector3(100, 1, 48)
 radius = 0.4
 height = 1.8
 
+[sub_resource type="NavigationMesh" id="NavigationMesh_l3c5t"]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"nav_geometry"
+agent_height = 1.8
+
 [node name="Main" type="Node3D" unique_id=929596719]
 script = ExtResource("1_a6jrf")
 
@@ -293,7 +299,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10,
 [node name="ChestPickup" parent="Props" unique_id=1716986976 instance=ExtResource("16_qsp4k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 11)
 
-[node name="FloorCollision" type="StaticBody3D" parent="." unique_id=804635011]
+[node name="FloorCollision" type="StaticBody3D" parent="." unique_id=804635011 groups=["nav_geometry"]]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FloorCollision" unique_id=1079258840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.5, 8)
@@ -510,7 +516,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1, 10)
 [node name="Coin5" parent="Treasure" unique_id=624834833 instance=ExtResource("28_xuqvo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, -10)
 
-[node name="Builder" type="Node3D" parent="." unique_id=1146183824]
+[node name="Builder" type="Node3D" parent="." unique_id=1146183824 groups=["nav_geometry"]]
 script = ExtResource("30_kq58d")
 wall_scene = ExtResource("5_lquwl")
 corner_scene = ExtResource("6_7mycd")
@@ -520,3 +526,6 @@ floor_stone_scene = ExtResource("7_272bh")
 floor_wood_scene = ExtResource("11_efxa6")
 ceiling_scene = ExtResource("23_d13ii")
 prop_scenes = Array[PackedScene]([ExtResource("17_yaehf"), ExtResource("17_yaehf"), ExtResource("19_82xsv"), ExtResource("20_getpj"), ExtResource("21_ryguw"), ExtResource("15_yaehf"), ExtResource("16_074og"), ExtResource("13_w48qg"), ExtResource("31_htxhm"), ExtResource("8_kek77"), ExtResource("31_seu75"), ExtResource("16_qsp4k"), ExtResource("18_cegan")])
+
+[node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=413662313]
+navigation_mesh = SubResource("NavigationMesh_l3c5t")
