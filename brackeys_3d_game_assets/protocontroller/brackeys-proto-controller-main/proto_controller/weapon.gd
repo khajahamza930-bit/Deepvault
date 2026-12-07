@@ -13,6 +13,11 @@ func _process(delta):
 
 func attack():
 	cooldown = COOLDOWN
+
+	# play the swing sound
+	var main = get_tree().current_scene
+	main.play_sound(main.swing_sound)
+
 	# swing the weapon up and back down
 	var tween = create_tween()
 	tween.tween_property(self, "rotation_degrees:x", -60, 0.1)

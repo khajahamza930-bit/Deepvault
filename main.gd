@@ -1,15 +1,26 @@
 extends Node3D
 
+# drag your sound files into these slots in the Inspector
+@export var swing_sound: AudioStream
+@export var growl_sound: AudioStream
+@export var hurt_sound: AudioStream
+@export var hum_sound: AudioStream
+
 var coins = 0
 var total_coins = 0
 var player_health = 100
 var game_over = false
 var game_won = false
 
+# becomes true when the walking map for the zombies is ready
+var nav_ready = false
+
 var coin_label = null
 var health_bar = null
 var death_label = null
 var win_label = null
+var hum_player = null
+var nav_region = null
 
 func _ready():
 	# look for the labels by their names anywhere inside Main
@@ -28,6 +39,50 @@ func _ready():
 	for item in get_tree().get_nodes_in_group("coins"):
 		total_coins += item.worth
 	update_label()
+
+	# the background hum plays all the time
+	if hum_sound != null:
+		hum_player = AudioStreamPlayer.new()
+		hum_player.stream = hum_sound
+		hum_player.volume_db = -12
+		add_child(hum_player)
+		# when the hum ends, play it again
+		hum_player.finished.connect(hum_player.play)
+		hum_player.play()
+
+	# build the walking map for the zombies, the dungeon is already placed
+	nav_region = find_child("NavRegion", true, false)
+	if nav_region != null:
+		nav_region.bake_finished.connect(_on_nav_baked)
+		nav_region.bake_navigation_mesh(true)
+	else:
+		print("NavRegion not found, zombies walk in straight lines")
+
+func _on_nav_baked():
+	nav_ready = true
+	print("Zombie walking map is ready")
+
+# plays a sound that you hear the same everywhere
+func play_sound(sound):
+	if sound == null:
+		return
+	var sound_player = AudioStreamPlayer.new()
+	sound_player.stream = sound
+	add_child(sound_player)
+	# remove the player when the sound ends
+	sound_player.finished.connect(sound_player.queue_free)
+	sound_player.play()
+
+# plays a sound at a spot in the world, so you hear where it comes from
+func play_sound_at(sound, spot):
+	if sound == null:
+		return
+	var sound_player = AudioStreamPlayer3D.new()
+	sound_player.stream = sound
+	add_child(sound_player)
+	sound_player.global_position = spot
+	sound_player.finished.connect(sound_player.queue_free)
+	sound_player.play()
 
 # called by a coin or chest when the player picks it up
 func add_coin(amount):

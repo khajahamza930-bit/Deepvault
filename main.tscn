@@ -87,7 +87,7 @@ input_forward = "move_up"
 input_back = "move_down"
 input_jump = "jump"
 
-[node name="Building" type="Node3D" parent="." unique_id=134961135]
+[node name="Building" type="Node3D" parent="." unique_id=134961135 groups=["nav_geometry"]]
 
 [node name="wall7" parent="Building" unique_id=792411025 instance=ExtResource("5_lquwl")]
 
@@ -442,7 +442,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_l3c5t")
 
 [node name="Zombie6" type="CharacterBody3D" parent="Enemies" unique_id=2033333299]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 12)
 script = ExtResource("22_0odxb")
 
 [node name="Model" parent="Enemies/Zombie6" unique_id=556998913 instance=ExtResource("22_d13ii")]
@@ -527,5 +527,5 @@ floor_wood_scene = ExtResource("11_efxa6")
 ceiling_scene = ExtResource("23_d13ii")
 prop_scenes = Array[PackedScene]([ExtResource("17_yaehf"), ExtResource("17_yaehf"), ExtResource("19_82xsv"), ExtResource("20_getpj"), ExtResource("21_ryguw"), ExtResource("15_yaehf"), ExtResource("16_074og"), ExtResource("13_w48qg"), ExtResource("31_htxhm"), ExtResource("8_kek77"), ExtResource("31_seu75"), ExtResource("16_qsp4k"), ExtResource("18_cegan")])
 
-[node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=413662313]
+[node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=413662313 groups=["nav_geometry"]]
 navigation_mesh = SubResource("NavigationMesh_l3c5t")
