@@ -4,6 +4,7 @@ var coins = 0
 var total_coins = 0
 var player_health = 100
 var battery = 100.0
+var has_key = false
 var game_over = false
 var game_won = false
 
@@ -13,9 +14,14 @@ var nav_ready = false
 var coin_label = null
 var health_bar = null
 var battery_bar = null
+var key_label = null
+var message_label = null
 var death_label = null
 var win_label = null
 var nav_region = null
+
+# counts the messages, so an old message does not hide a new one
+var message_id = 0
 
 # the red screen flash and the camera shake
 var hit_flash = null
@@ -51,6 +57,24 @@ func _ready():
 		battery_bar.position = Vector2(10, 60)
 		battery_bar.custom_minimum_size = Vector2(200, 16)
 		hud.add_child(battery_bar)
+
+		# the key text, under the battery bar
+		key_label = Label.new()
+		key_label.text = "Key: none"
+		key_label.position = Vector2(10, 82)
+		key_label.add_theme_font_size_override("font_size", 20)
+		hud.add_child(key_label)
+
+		# the message text, near the bottom of the screen
+		message_label = Label.new()
+		message_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		message_label.offset_bottom = -90
+		message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		message_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		message_label.add_theme_font_size_override("font_size", 28)
+		message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		message_label.visible = false
+		hud.add_child(message_label)
 
 		# make the red layer for the hit flash, it starts invisible
 		hit_flash = ColorRect.new()
@@ -88,6 +112,26 @@ func _process(delta):
 func _on_nav_baked():
 	nav_ready = true
 	print("Zombie walking map is ready")
+
+# shows a short message near the bottom of the screen
+func show_message(text, time):
+	if message_label == null:
+		return
+	message_id += 1
+	var my_id = message_id
+	message_label.text = text
+	message_label.visible = true
+	await get_tree().create_timer(time).timeout
+	# hide it only if no newer message was shown meanwhile
+	if my_id == message_id:
+		message_label.visible = false
+
+# the key pickup calls this
+func give_key():
+	has_key = true
+	if key_label != null:
+		key_label.text = "Key: found"
+	show_message("You found a key!", 2.5)
 
 # shakes the camera for a short time
 func shake(power, time):

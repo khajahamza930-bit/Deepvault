@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://do4jhh7e8rj8u"]
+
+[ext_resource type="Script" uid="uid://c7qb67prgos1k" path="res://locked_door.gd" id="1_vqfuk"]
+
+[node name="LockedDoor" type="StaticBody3D" unique_id=1702131030]
+script = ExtResource("1_vqfuk")
