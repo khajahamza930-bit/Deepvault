@@ -20,6 +20,10 @@ var death_label = null
 var win_label = null
 var nav_region = null
 
+# the boss health bar and its name
+var boss_bar = null
+var boss_label = null
+
 # counts the messages, so an old message does not hide a new one
 var message_id = 0
 
@@ -76,6 +80,26 @@ func _ready():
 		message_label.visible = false
 		hud.add_child(message_label)
 
+		# the boss name, at the top middle of the screen
+		boss_label = Label.new()
+		boss_label.text = "BOSS"
+		boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		boss_label.add_theme_font_size_override("font_size", 22)
+		boss_label.visible = false
+		hud.add_child(boss_label)
+		boss_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 8)
+
+		# the boss health bar, in red, under the name
+		boss_bar = ProgressBar.new()
+		boss_bar.show_percentage = false
+		boss_bar.custom_minimum_size = Vector2(520, 24)
+		var red_fill = StyleBoxFlat.new()
+		red_fill.bg_color = Color(0.75, 0.05, 0.05)
+		boss_bar.add_theme_stylebox_override("fill", red_fill)
+		boss_bar.visible = false
+		hud.add_child(boss_bar)
+		boss_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
+
 		# make the red layer for the hit flash, it starts invisible
 		hit_flash = ColorRect.new()
 		hit_flash.color = Color(1, 0, 0, 0)
@@ -112,6 +136,25 @@ func _process(delta):
 func _on_nav_baked():
 	nav_ready = true
 	print("Zombie walking map is ready")
+
+# the boss calls these three functions
+func show_boss_bar(boss_name, max_health, health):
+	if boss_bar == null:
+		return
+	boss_label.text = boss_name
+	boss_bar.max_value = max_health
+	boss_bar.value = health
+	boss_label.visible = true
+	boss_bar.visible = true
+
+func update_boss_bar(health):
+	if boss_bar != null:
+		boss_bar.value = health
+
+func hide_boss_bar():
+	if boss_bar != null:
+		boss_bar.visible = false
+		boss_label.visible = false
 
 # shows a short message near the bottom of the screen
 func show_message(text, time):

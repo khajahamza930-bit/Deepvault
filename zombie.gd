@@ -5,6 +5,9 @@ extends CharacterBody3D
 @export var health = 3
 @export var bite_damage = 10
 @export var see_distance = 8.0
+# turn this on for the boss, the boss gets its own health bar
+@export var is_boss = false
+@export var boss_name = "BOSS"
 
 const BITE_DISTANCE = 1.2    # zombie can bite the player inside this distance
 const BITE_TIME = 1.0        # seconds between two bites
@@ -21,6 +24,8 @@ var path_timer = 0.0
 var stun_timer = 0.0
 var knockback = Vector3.ZERO
 
+var max_health = 3
+var boss_bar_shown = false
 var dead = false
 
 # all the mesh parts of the zombie, and the red material for the flash
@@ -33,6 +38,8 @@ func _ready():
 	# the player's sword looks for zombies in this group
 	add_to_group("zombies")
 	main = get_tree().current_scene
+	# remember the full health, for the boss bar
+	max_health = health
 	# find the player in the main scene
 	player = main.get_node_or_null("ProtoController")
 	if player == null:
@@ -79,6 +86,11 @@ func _physics_process(delta):
 		var to_player = player.global_position - global_position
 		to_player.y = 0
 		var distance = to_player.length()
+
+		# the boss bar shows when the boss first notices the player
+		if is_boss and not boss_bar_shown and distance < see_distance:
+			boss_bar_shown = true
+			main.show_boss_bar(boss_name, max_health, health)
 
 		if distance < BITE_DISTANCE:
 			# close enough: face the player and bite every BITE_TIME seconds
@@ -137,16 +149,27 @@ func take_damage(amount):
 	health -= amount
 	print("Zombie health: ", health)
 
+	# the boss bar follows the boss health
+	if is_boss:
+		if not boss_bar_shown:
+			boss_bar_shown = true
+			main.show_boss_bar(boss_name, max_health, health)
+		else:
+			main.update_boss_bar(health)
+
 	# the hit effect
 	stun_timer = STUN_TIME
 	flash_red()
 	spawn_hit_particles()
 
-	# push the zombie away from the player
+	# push the zombie away from the player, the boss is pushed less
 	if player != null:
 		var push = global_position - player.global_position
 		push.y = 0
-		knockback = push.normalized() * KNOCKBACK_POWER
+		var power = KNOCKBACK_POWER
+		if is_boss:
+			power = KNOCKBACK_POWER * 0.3
+		knockback = push.normalized() * power
 
 	if health <= 0:
 		die()
@@ -197,6 +220,11 @@ func spawn_hit_particles():
 func die():
 	dead = true
 	print("Zombie died")
+	# the boss leaves a reward
+	if is_boss:
+		main.hide_boss_bar()
+		main.show_message("The boss is dead!", 3.0)
+		main.heal_player(50)
 	# turn the collision off so the dead zombie does not block the way
 	var body_shape = get_node_or_null("CollisionShape3D")
 	if body_shape != null:
