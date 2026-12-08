@@ -1,126 +1,103 @@
-extends CharacterBody3D
+extends Node3D
 
-const SPEED = 2.5
-const SEE_DISTANCE = 8.0     # zombie notices the player inside this distance
-const BITE_DISTANCE = 1.2    # zombie can bite the player inside this distance
-const BITE_DAMAGE = 10       # health the player loses per bite
-const BITE_TIME = 1.0        # seconds between two bites
-const KNOCKBACK_POWER = 6.0  # how hard a hit pushes the zombie back
-const PATH_TIME = 0.3        # how often the way to the player is updated
+var coins = 0
+var total_coins = 0
+var player_health = 100
+var game_over = false
+var game_won = false
 
-var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
-var main = null
-var player = null
-var agent = null
-var bite_timer = 0.0
-var path_timer = 0.0
-var knockback = Vector3.ZERO
+# becomes true when the walking map for the zombies is ready
+var nav_ready = false
 
-var health = 3
-var dead = false
-
-@onready var model = $Model
+var coin_label = null
+var health_bar = null
+var death_label = null
+var win_label = null
+var nav_region = null
 
 func _ready():
-	# the player's sword looks for zombies in this group
-	add_to_group("zombies")
-	main = get_tree().current_scene
-	# find the player in the main scene
-	player = main.get_node_or_null("ProtoController")
-	if player == null:
-		print("Player not found")
-	# the agent finds a way around walls and pillars
-	agent = NavigationAgent3D.new()
-	agent.path_desired_distance = 0.6
-	agent.target_desired_distance = 0.6
-	add_child(agent)
+	# look for the labels by their names anywhere inside Main
+	coin_label = find_child("CoinLabel", true, false)
+	health_bar = find_child("HealthBar", true, false)
+	death_label = find_child("DeathLabel", true, false)
+	win_label = find_child("WinLabel", true, false)
+	if coin_label == null:
+		print("CoinLabel not found, check its name in the Scene panel")
+	if death_label != null:
+		death_label.visible = false
+	if win_label != null:
+		win_label.visible = false
 
-func _physics_process(delta):
-	# a dead zombie does nothing
-	if dead:
-		return
+	# add up the worth of everything in the coins group
+	for item in get_tree().get_nodes_in_group("coins"):
+		total_coins += item.worth
+	update_label()
 
-	# gravity
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-
-	# count the bite timer down
-	bite_timer -= delta
-
-	var direction = Vector3.ZERO
-	if player != null:
-		# direction and distance to the player, ignoring height
-		var to_player = player.global_position - global_position
-		to_player.y = 0
-		var distance = to_player.length()
-
-		if distance < BITE_DISTANCE:
-			# close enough: face the player and bite every BITE_TIME seconds
-			rotation.y = atan2(to_player.x, to_player.z)
-			if bite_timer <= 0:
-				bite_timer = BITE_TIME
-				main.damage_player(BITE_DAMAGE)
-		elif distance < SEE_DISTANCE:
-			direction = get_chase_direction(to_player, delta)
-
-	if direction != Vector3.ZERO:
-		velocity.x = direction.x * SPEED + knockback.x
-		velocity.z = direction.z * SPEED + knockback.z
-		# turn the zombie to face where it walks
-		rotation.y = atan2(direction.x, direction.z)
-		model.play_clip("run")
+	# build the walking map for the zombies, the dungeon is already placed
+	nav_region = find_child("NavRegion", true, false)
+	if nav_region != null:
+		nav_region.bake_finished.connect(_on_nav_baked)
+		nav_region.bake_navigation_mesh(true)
 	else:
-		velocity.x = knockback.x
-		velocity.z = knockback.z
-		model.play_clip("idle")
+		print("NavRegion not found, zombies walk in straight lines")
 
-	# the push from a hit slowly fades away
-	knockback = knockback.move_toward(Vector3.ZERO, 20.0 * delta)
+func _on_nav_baked():
+	nav_ready = true
+	print("Zombie walking map is ready")
 
-	move_and_slide()
+# called by a coin or chest when the player picks it up
+func add_coin(amount):
+	coins += amount
+	update_label()
+	if coins >= total_coins:
+		win_game()
 
-# works out which way to walk to reach the player
-func get_chase_direction(to_player, delta):
-	# until the walking map is ready, walk straight at the player
-	if not main.nav_ready:
-		return to_player.normalized()
+func update_label():
+	if coin_label != null:
+		coin_label.text = "Coins: " + str(coins) + "/" + str(total_coins)
 
-	# update the target every PATH_TIME seconds
-	path_timer -= delta
-	if path_timer <= 0:
-		path_timer = PATH_TIME
-		agent.target_position = player.global_position
-
-	# if there is no path, walk straight at the player
-	if agent.is_navigation_finished():
-		return to_player.normalized()
-
-	# walk to the next point of the path, ignoring height
-	var next_spot = agent.get_next_path_position()
-	var way = next_spot - global_position
-	way.y = 0
-	if way.length() < 0.05:
-		return to_player.normalized()
-	return way.normalized()
-
-# the player's sword calls this
-func take_damage(amount):
-	# if the zombie is already dead, stop here
-	if dead:
+# a zombie calls this when it bites the player
+func damage_player(amount):
+	if game_over or game_won:
 		return
-	health -= amount
-	print("Zombie health: ", health)
+	player_health = max(0, player_health - amount)
+	if health_bar != null:
+		health_bar.value = player_health
+	if player_health <= 0:
+		player_died()
 
-	# push the zombie away from the player
+# a health pickup calls this when the player takes it
+func heal_player(amount):
+	if game_over or game_won:
+		return
+	# health can never go above 100
+	player_health = min(100, player_health + amount)
+	if health_bar != null:
+		health_bar.value = player_health
+
+func player_died():
+	game_over = true
+	print("Player is dead")
+	var player = get_node_or_null("ProtoController")
 	if player != null:
-		var push = global_position - player.global_position
-		push.y = 0
-		knockback = push.normalized() * KNOCKBACK_POWER
+		player.can_move = false
+	if death_label != null:
+		death_label.visible = true
+	# wait 2 seconds, then restart the level
+	await get_tree().create_timer(2.0).timeout
+	get_tree().reload_current_scene()
 
-	if health <= 0:
-		die()
-
-func die():
-	dead = true
-	print("Zombie died")
-	queue_free()
+func win_game():
+	# stop if the game is already over or already won
+	if game_over or game_won:
+		return
+	game_won = true
+	print("You found all the coins! YOU WIN")
+	var player = get_node_or_null("ProtoController")
+	if player != null:
+		player.can_move = false
+	if win_label != null:
+		win_label.visible = true
+	# wait 3 seconds, then restart the level
+	await get_tree().create_timer(3.0).timeout
+	get_tree().reload_current_scene()

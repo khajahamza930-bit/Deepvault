@@ -1,9 +1,12 @@
 extends CharacterBody3D
 
-const SPEED = 2.5
-const SEE_DISTANCE = 8.0     # zombie notices the player inside this distance
+# these settings can be changed for each zombie in the Inspector
+@export var speed = 2.5
+@export var health = 3
+@export var bite_damage = 10
+@export var see_distance = 8.0
+
 const BITE_DISTANCE = 1.2    # zombie can bite the player inside this distance
-const BITE_DAMAGE = 10       # health the player loses per bite
 const BITE_TIME = 1.0        # seconds between two bites
 const KNOCKBACK_POWER = 6.0  # how hard a hit pushes the zombie back
 const PATH_TIME = 0.3        # how often the way to the player is updated
@@ -16,7 +19,6 @@ var bite_timer = 0.0
 var path_timer = 0.0
 var knockback = Vector3.ZERO
 
-var health = 3
 var dead = false
 
 @onready var model = $Model
@@ -59,13 +61,13 @@ func _physics_process(delta):
 			rotation.y = atan2(to_player.x, to_player.z)
 			if bite_timer <= 0:
 				bite_timer = BITE_TIME
-				main.damage_player(BITE_DAMAGE)
-		elif distance < SEE_DISTANCE:
+				main.damage_player(bite_damage)
+		elif distance < see_distance:
 			direction = get_chase_direction(to_player, delta)
 
 	if direction != Vector3.ZERO:
-		velocity.x = direction.x * SPEED + knockback.x
-		velocity.z = direction.z * SPEED + knockback.z
+		velocity.x = direction.x * speed + knockback.x
+		velocity.z = direction.z * speed + knockback.z
 		# turn the zombie to face where it walks
 		rotation.y = atan2(direction.x, direction.z)
 		model.play_clip("run")
