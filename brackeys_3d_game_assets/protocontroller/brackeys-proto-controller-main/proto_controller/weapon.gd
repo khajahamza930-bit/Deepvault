@@ -26,6 +26,9 @@ func attack():
 	forward.y = 0
 	forward = forward.normalized()
 
+	# true if the sword hits at least one zombie
+	var hit_something = false
+
 	# check every zombie
 	for zombie in get_tree().get_nodes_in_group("zombies"):
 		var to_zombie = zombie.global_position - camera.global_position
@@ -38,3 +41,8 @@ func attack():
 		var in_front = forward.dot(to_zombie.normalized())
 		if in_front > 0.6:
 			zombie.take_damage(DAMAGE)
+			hit_something = true
+
+	# a small shake when the sword lands a hit
+	if hit_something:
+		get_tree().current_scene.shake(0.03, 0.1)

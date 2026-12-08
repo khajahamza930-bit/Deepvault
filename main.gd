@@ -3,6 +3,7 @@ extends Node3D
 var coins = 0
 var total_coins = 0
 var player_health = 100
+var battery = 100.0
 var game_over = false
 var game_won = false
 
@@ -11,9 +12,16 @@ var nav_ready = false
 
 var coin_label = null
 var health_bar = null
+var battery_bar = null
 var death_label = null
 var win_label = null
 var nav_region = null
+
+# the red screen flash and the camera shake
+var hit_flash = null
+var camera = null
+var shake_time = 0.0
+var shake_power = 0.0
 
 func _ready():
 	# look for the labels by their names anywhere inside Main
@@ -33,6 +41,30 @@ func _ready():
 		total_coins += item.worth
 	update_label()
 
+	var hud = find_child("HUD", true, false)
+	if hud != null:
+		# the battery bar, under the coin counter
+		battery_bar = ProgressBar.new()
+		battery_bar.max_value = 100
+		battery_bar.value = battery
+		battery_bar.show_percentage = false
+		battery_bar.position = Vector2(10, 60)
+		battery_bar.custom_minimum_size = Vector2(200, 16)
+		hud.add_child(battery_bar)
+
+		# make the red layer for the hit flash, it starts invisible
+		hit_flash = ColorRect.new()
+		hit_flash.color = Color(1, 0, 0, 0)
+		hit_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+		# the red layer must not block the mouse
+		hit_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud.add_child(hit_flash)
+
+	# find the player's camera, it is shaken with its offsets
+	var player = get_node_or_null("ProtoController")
+	if player != null:
+		camera = player.find_child("Camera3D", true, false)
+
 	# build the walking map for the zombies, the dungeon is already placed
 	nav_region = find_child("NavRegion", true, false)
 	if nav_region != null:
@@ -41,9 +73,46 @@ func _ready():
 	else:
 		print("NavRegion not found, zombies walk in straight lines")
 
+func _process(delta):
+	if camera == null:
+		return
+	if shake_time > 0:
+		shake_time -= delta
+		# move the camera a little in a random direction
+		camera.h_offset = randf_range(-shake_power, shake_power)
+		camera.v_offset = randf_range(-shake_power, shake_power)
+	else:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+
 func _on_nav_baked():
 	nav_ready = true
 	print("Zombie walking map is ready")
+
+# shakes the camera for a short time
+func shake(power, time):
+	shake_power = power
+	shake_time = time
+
+# flashes the screen red and fades it out
+func flash_screen():
+	if hit_flash == null:
+		return
+	hit_flash.color.a = 0.35
+	var tween = create_tween()
+	tween.tween_property(hit_flash, "color:a", 0.0, 0.4)
+
+# the flashlight calls this while it is on
+func drain_battery(amount):
+	battery = max(0.0, battery - amount)
+	if battery_bar != null:
+		battery_bar.value = battery
+
+# a battery pickup calls this
+func add_battery(amount):
+	battery = min(100.0, battery + amount)
+	if battery_bar != null:
+		battery_bar.value = battery
 
 # called by a coin or chest when the player picks it up
 func add_coin(amount):
@@ -63,6 +132,9 @@ func damage_player(amount):
 	player_health = max(0, player_health - amount)
 	if health_bar != null:
 		health_bar.value = player_health
+	# the bite effects
+	flash_screen()
+	shake(0.08, 0.25)
 	if player_health <= 0:
 		player_died()
 

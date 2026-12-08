@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bllnj0ppxpfel"]
+
+[ext_resource type="Script" uid="uid://cd33cddbrt4e" path="res://key_pickup.gd" id="1_edkgg"]
+[ext_resource type="PackedScene" uid="uid://dqulxtspnijpj" path="res://brackeys_3d_game_assets/dungeon_assets/props/keyring.glb" id="2_murjh"]
+
+[node name="KeyPickup" type="Area3D" unique_id=972326865]
+script = ExtResource("1_edkgg")
+
+[node name="keyring2" parent="." unique_id=710271442 instance=ExtResource("2_murjh")]

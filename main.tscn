@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" uid="uid://6v23vcykfxc1" path="res://brackeys_3d_game_assets/dungeon_assets/props/keg_decorated.glb" id="31_htxhm"]
 [ext_resource type="PackedScene" uid="uid://dlb6bdi7ru2td" path="res://Scenes/barrel.tscn" id="31_seu75"]
 [ext_resource type="PackedScene" uid="uid://c3fdmrnsue1k6" path="res://Scenes/health_pickup.tscn" id="33_jq2sk"]
+[ext_resource type="PackedScene" uid="uid://gsj40gt5n8os" path="res://Scenes/battery_pickup.tscn" id="34_0rl1p"]
 [ext_resource type="Script" uid="uid://ctxn2iq7sruyh" path="res://pause_menu.gd" id="34_4k2k6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
@@ -567,6 +568,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.5, 12)
 
 [node name="HealthPickup6" parent="Pickups" unique_id=59125635 instance=ExtResource("33_jq2sk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.5, 0)
+
+[node name="BatteryPickup" parent="Pickups" unique_id=1177436182 instance=ExtResource("34_0rl1p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
+
+[node name="BatteryPickup2" parent="Pickups" unique_id=2144891221 instance=ExtResource("34_0rl1p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -8)
+
+[node name="BatteryPickup3" parent="Pickups" unique_id=1992445250 instance=ExtResource("34_0rl1p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 24)
+
+[node name="BatteryPickup4" parent="Pickups" unique_id=1410794193 instance=ExtResource("34_0rl1p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 14)
+
+[node name="BatteryPickup5" parent="Pickups" unique_id=1978477793 instance=ExtResource("34_0rl1p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 2)
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1240833754]
 script = ExtResource("34_4k2k6")

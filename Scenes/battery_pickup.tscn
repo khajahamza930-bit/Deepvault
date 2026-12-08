@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://gsj40gt5n8os"]
+
+[ext_resource type="Script" uid="uid://ccd73wed2vgbs" path="res://battery_pickup.gd" id="1_6txkh"]
+
+[node name="BatteryPickup" type="Area3D" unique_id=1177436182]
+script = ExtResource("1_6txkh")
