@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://c3fdmrnsue1k6"]
+
+[ext_resource type="Script" uid="uid://clwokecg61170" path="res://health_pickup.gd" id="1_lj2jr"]
+[ext_resource type="PackedScene" uid="uid://b2ur5w4ekreuo" path="res://brackeys_3d_game_assets/dungeon_assets/props/plate_food.glb" id="2_18ac6"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hqrjl"]
+radius = 0.7
+
+[node name="HealthPickup" type="Area3D" unique_id=293861497]
+script = ExtResource("1_lj2jr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1398707272]
+shape = SubResource("SphereShape3D_hqrjl")
+
+[node name="plate_food" parent="." unique_id=78384874 instance=ExtResource("2_18ac6")]

@@ -15,7 +15,6 @@ var agent = null
 var bite_timer = 0.0
 var path_timer = 0.0
 var knockback = Vector3.ZERO
-var noticed = false
 
 var health = 3
 var dead = false
@@ -54,13 +53,6 @@ func _physics_process(delta):
 		var to_player = player.global_position - global_position
 		to_player.y = 0
 		var distance = to_player.length()
-
-		# growl once when the zombie first notices the player
-		if distance < SEE_DISTANCE and not noticed:
-			noticed = true
-			main.play_sound_at(main.growl_sound, global_position)
-		elif distance >= SEE_DISTANCE:
-			noticed = false
 
 		if distance < BITE_DISTANCE:
 			# close enough: face the player and bite every BITE_TIME seconds
@@ -118,9 +110,6 @@ func take_damage(amount):
 		return
 	health -= amount
 	print("Zombie health: ", health)
-
-	# play the hurt sound where the zombie is
-	main.play_sound_at(main.hurt_sound, global_position)
 
 	# push the zombie away from the player
 	if player != null:
