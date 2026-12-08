@@ -4,6 +4,8 @@ var coins = 0
 var total_coins = 0
 var player_health = 100
 var battery = 100.0
+var stamina = 100.0
+var tired = false
 var has_key = false
 var game_over = false
 var game_won = false
@@ -14,11 +16,13 @@ var nav_ready = false
 var coin_label = null
 var health_bar = null
 var battery_bar = null
+var stamina_bar = null
 var key_label = null
 var message_label = null
 var death_label = null
 var win_label = null
 var nav_region = null
+var player = null
 
 # the boss health bar and its name
 var boss_bar = null
@@ -69,6 +73,18 @@ func _ready():
 		key_label.add_theme_font_size_override("font_size", 20)
 		hud.add_child(key_label)
 
+		# the stamina bar, in green, under the key text
+		stamina_bar = ProgressBar.new()
+		stamina_bar.max_value = 100
+		stamina_bar.value = stamina
+		stamina_bar.show_percentage = false
+		stamina_bar.position = Vector2(10, 112)
+		stamina_bar.custom_minimum_size = Vector2(200, 12)
+		var green_fill = StyleBoxFlat.new()
+		green_fill.bg_color = Color(0.2, 0.75, 0.25)
+		stamina_bar.add_theme_stylebox_override("fill", green_fill)
+		hud.add_child(stamina_bar)
+
 		# the message text, near the bottom of the screen
 		message_label = Label.new()
 		message_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -108,8 +124,8 @@ func _ready():
 		hit_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud.add_child(hit_flash)
 
-	# find the player's camera, it is shaken with its offsets
-	var player = get_node_or_null("ProtoController")
+	# find the player and its camera, the camera is shaken with its offsets
+	player = get_node_or_null("ProtoController")
 	if player != null:
 		camera = player.find_child("Camera3D", true, false)
 
@@ -122,6 +138,40 @@ func _ready():
 		print("NavRegion not found, zombies walk in straight lines")
 
 func _process(delta):
+	update_stamina(delta)
+	update_shake(delta)
+
+# sprinting uses stamina, resting gives it back
+func update_stamina(delta):
+	if player == null or game_over or game_won:
+		return
+
+	# is the player really moving?
+	var flat_speed = Vector2(player.velocity.x, player.velocity.z).length()
+	var moving = flat_speed > 1.0
+	var wants_sprint = Input.is_action_pressed("sprint") and moving
+
+	# a tired player must rest until the stamina is back to 30
+	if tired and stamina >= 30.0:
+		tired = false
+	var can_run = not tired and stamina > 0.0
+
+	# the controller only sprints when can_sprint is on
+	player.can_sprint = can_run
+
+	if wants_sprint and can_run:
+		stamina -= 25.0 * delta
+		if stamina <= 0.0:
+			stamina = 0.0
+			tired = true
+			show_message("You are out of breath!", 1.5)
+	else:
+		stamina = min(100.0, stamina + 15.0 * delta)
+
+	if stamina_bar != null:
+		stamina_bar.value = stamina
+
+func update_shake(delta):
 	if camera == null:
 		return
 	if shake_time > 0:
@@ -237,7 +287,6 @@ func heal_player(amount):
 func player_died():
 	game_over = true
 	print("Player is dead")
-	var player = get_node_or_null("ProtoController")
 	if player != null:
 		player.can_move = false
 	if death_label != null:
@@ -252,7 +301,6 @@ func win_game():
 		return
 	game_won = true
 	print("You found all the coins! YOU WIN")
-	var player = get_node_or_null("ProtoController")
 	if player != null:
 		player.can_move = false
 	if win_label != null:
