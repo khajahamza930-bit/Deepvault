@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bry72bl8adrq6"]
 
 [ext_resource type="Script" uid="uid://cnbwgux6qd3m1" path="res://coin.gd" id="1_xsslq"]
+[ext_resource type="PackedScene" uid="uid://dyj44iv8q41k7" path="res://Scenes/zombie.tscn" id="2_sbawe"]
 [ext_resource type="PackedScene" uid="uid://db17ryjlr0qc1" path="res://brackeys_3d_game_assets/import_examples/chest_gold/chest_gold.glb" id="2_y0fiw"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xuqvo"]
@@ -9,6 +10,8 @@ size = Vector3(1.6, 1.2, 1.2)
 [node name="ChestPickup" type="Area3D" unique_id=1716986976]
 script = ExtResource("1_xsslq")
 worth = 3
+ambush_count = 2
+zombie_scene = ExtResource("2_sbawe")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=66853750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

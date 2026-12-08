@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://bke11kcc6vqep" path="res://ceiling.gd" id="22_ryguw"]
 [ext_resource type="Script" uid="uid://bxjykwo86j15y" path="res://brackeys_3d_game_assets/zombie/zombie_anim.gd" id="23_1u8w0"]
 [ext_resource type="PackedScene" uid="uid://u2enpf44r0v4" path="res://brackeys_3d_game_assets/dungeon_assets/building/ceiling.glb" id="23_d13ii"]
+[ext_resource type="PackedScene" uid="uid://dyj44iv8q41k7" path="res://Scenes/zombie.tscn" id="23_facbu"]
 [ext_resource type="PackedScene" uid="uid://bnuliypl0vhj5" path="res://brackeys_3d_game_assets/zombie/zombie_idle.glb" id="24_1u8w0"]
 [ext_resource type="PackedScene" uid="uid://bkdfhqm4qhl6g" path="res://brackeys_3d_game_assets/zombie/zombie_run.glb" id="26_lswn8"]
 [ext_resource type="PackedScene" uid="uid://dqabr4dupynyk" path="res://coin.tscn" id="28_xuqvo"]
@@ -380,18 +381,8 @@ omni_range = 8.0
 
 [node name="Enemies" type="Node3D" parent="." unique_id=1909480871]
 
-[node name="Zombie" type="CharacterBody3D" parent="Enemies" unique_id=1371488098]
+[node name="Zombie" parent="Enemies" unique_id=2143884249 instance=ExtResource("23_facbu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
-script = ExtResource("22_0odxb")
-
-[node name="Model" parent="Enemies/Zombie" unique_id=1872558337 instance=ExtResource("22_d13ii")]
-script = ExtResource("23_1u8w0")
-idle_scene = ExtResource("24_1u8w0")
-run_scene = ExtResource("26_lswn8")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/Zombie" unique_id=70883566]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("CapsuleShape3D_l3c5t")
 
 [node name="Zombie2" type="CharacterBody3D" parent="Enemies" unique_id=430482171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 8)

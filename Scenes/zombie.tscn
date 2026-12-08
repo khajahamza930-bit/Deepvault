@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dyj44iv8q41k7"]
+
+[ext_resource type="Script" uid="uid://daall8tyd20wh" path="res://zombie.gd" id="1_w2xga"]
+[ext_resource type="PackedScene" uid="uid://b8oq1na7f78f8" path="res://brackeys_3d_game_assets/zombie/zombie.glb" id="2_4slyf"]
+[ext_resource type="Script" uid="uid://bxjykwo86j15y" path="res://brackeys_3d_game_assets/zombie/zombie_anim.gd" id="3_5ia6i"]
+[ext_resource type="PackedScene" uid="uid://bnuliypl0vhj5" path="res://brackeys_3d_game_assets/zombie/zombie_idle.glb" id="4_xx3wb"]
+[ext_resource type="PackedScene" uid="uid://bkdfhqm4qhl6g" path="res://brackeys_3d_game_assets/zombie/zombie_run.glb" id="5_j0wq0"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l3c5t"]
+radius = 0.4
+height = 1.8
+
+[node name="Zombie" type="CharacterBody3D" unique_id=2143884249]
+script = ExtResource("1_w2xga")
+
+[node name="Model" parent="." unique_id=1872558337 instance=ExtResource("2_4slyf")]
+script = ExtResource("3_5ia6i")
+idle_scene = ExtResource("4_xx3wb")
+run_scene = ExtResource("5_j0wq0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1842083825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_l3c5t")
