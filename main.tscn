@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" uid="uid://6v23vcykfxc1" path="res://brackeys_3d_game_assets/dungeon_assets/props/keg_decorated.glb" id="31_htxhm"]
 [ext_resource type="PackedScene" uid="uid://dlb6bdi7ru2td" path="res://Scenes/barrel.tscn" id="31_seu75"]
 [ext_resource type="PackedScene" uid="uid://c3fdmrnsue1k6" path="res://Scenes/health_pickup.tscn" id="33_jq2sk"]
+[ext_resource type="Script" uid="uid://ctxn2iq7sruyh" path="res://pause_menu.gd" id="34_4k2k6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -566,3 +567,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.5, 12)
 
 [node name="HealthPickup6" parent="Pickups" unique_id=59125635 instance=ExtResource("33_jq2sk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.5, 0)
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1240833754]
+script = ExtResource("34_4k2k6")

@@ -10,6 +10,7 @@ const BITE_DISTANCE = 1.2    # zombie can bite the player inside this distance
 const BITE_TIME = 1.0        # seconds between two bites
 const KNOCKBACK_POWER = 6.0  # how hard a hit pushes the zombie back
 const PATH_TIME = 0.3        # how often the way to the player is updated
+const STUN_TIME = 0.3        # seconds a zombie cannot move or bite after a hit
 
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var main = null
@@ -17,9 +18,14 @@ var player = null
 var agent = null
 var bite_timer = 0.0
 var path_timer = 0.0
+var stun_timer = 0.0
 var knockback = Vector3.ZERO
 
 var dead = false
+
+# all the mesh parts of the zombie, and the red material for the flash
+var meshes = []
+var flash_material = null
 
 @onready var model = $Model
 
@@ -37,6 +43,14 @@ func _ready():
 	agent.target_desired_distance = 0.6
 	add_child(agent)
 
+	# collect the mesh parts of the zombie model
+	meshes = model.find_children("*", "MeshInstance3D", true, false)
+	# a see-through red material that is shown on the zombie for a moment
+	flash_material = StandardMaterial3D.new()
+	flash_material.albedo_color = Color(1.0, 0.1, 0.1, 0.55)
+	flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
 func _physics_process(delta):
 	# a dead zombie does nothing
 	if dead:
@@ -46,8 +60,18 @@ func _physics_process(delta):
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	# count the bite timer down
+	# count the timers down
 	bite_timer -= delta
+	stun_timer -= delta
+
+	# a stunned zombie only slides back from the hit
+	if stun_timer > 0:
+		velocity.x = knockback.x
+		velocity.z = knockback.z
+		knockback = knockback.move_toward(Vector3.ZERO, 20.0 * delta)
+		model.play_clip("idle")
+		move_and_slide()
+		return
 
 	var direction = Vector3.ZERO
 	if player != null:
@@ -113,6 +137,11 @@ func take_damage(amount):
 	health -= amount
 	print("Zombie health: ", health)
 
+	# the hit effect
+	stun_timer = STUN_TIME
+	flash_red()
+	spawn_hit_particles()
+
 	# push the zombie away from the player
 	if player != null:
 		var push = global_position - player.global_position
@@ -122,7 +151,56 @@ func take_damage(amount):
 	if health <= 0:
 		die()
 
+# shows the red material for a moment, then takes it away
+func flash_red():
+	for part in meshes:
+		part.material_overlay = flash_material
+	await get_tree().create_timer(0.12).timeout
+	# the zombie may be gone by now
+	if not is_instance_valid(self):
+		return
+	for part in meshes:
+		part.material_overlay = null
+
+# a small burst of red dots
+func spawn_hit_particles():
+	var particles = CPUParticles3D.new()
+	particles.one_shot = true
+	particles.amount = 12
+	particles.lifetime = 0.5
+	particles.explosiveness = 1.0
+	particles.direction = Vector3.UP
+	particles.spread = 60.0
+	particles.initial_velocity_min = 2.0
+	particles.initial_velocity_max = 4.0
+	particles.gravity = Vector3(0, -9.8, 0)
+
+	# each dot is a tiny red ball
+	var ball = SphereMesh.new()
+	ball.radius = 0.05
+	ball.height = 0.1
+	var ball_material = StandardMaterial3D.new()
+	ball_material.albedo_color = Color(0.7, 0.0, 0.0)
+	ball_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ball.material = ball_material
+	particles.mesh = ball
+
+	# the particles live in the main scene, so they stay if the zombie dies
+	main.add_child(particles)
+	particles.global_position = global_position + Vector3(0, 1.2, 0)
+	particles.emitting = true
+
+	# remove the particles when they are finished
+	await get_tree().create_timer(1.0).timeout
+	particles.queue_free()
+
 func die():
 	dead = true
 	print("Zombie died")
+	# turn the collision off so the dead zombie does not block the way
+	var body_shape = get_node_or_null("CollisionShape3D")
+	if body_shape != null:
+		body_shape.set_deferred("disabled", true)
+	# stay on screen a moment, so you can see the last hit
+	await get_tree().create_timer(0.25).timeout
 	queue_free()
