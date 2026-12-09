@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Deepvault"
-run/main_scene="uid://bhba2nmtthtyh"
+run/main_scene="uid://tckds7fiae25"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
