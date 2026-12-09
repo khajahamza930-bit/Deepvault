@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 var resume_button = null
+var box = null
+var settings_panel = null
 
 func _ready():
 	# this menu must keep working while the game is paused
@@ -19,8 +21,8 @@ func _ready():
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	# a column for the title and the three buttons
-	var box = VBoxContainer.new()
+	# a column for the title and the buttons
+	box = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	center.add_child(box)
 
@@ -32,8 +34,17 @@ func _ready():
 
 	resume_button = make_button("Resume", resume)
 	box.add_child(resume_button)
+	box.add_child(make_button("Settings", open_settings))
 	box.add_child(make_button("Restart", restart))
 	box.add_child(make_button("Quit", quit_game))
+
+	# the settings screen, hidden until the player opens it
+	settings_panel = SettingsPanel.new()
+	settings_panel.visible = false
+	settings_panel.closed.connect(close_settings)
+	# when a slider moves, the game uses the new value at once
+	settings_panel.changed.connect(_on_settings_changed)
+	center.add_child(settings_panel)
 
 	# the menu is hidden until the player pauses
 	visible = false
@@ -50,7 +61,11 @@ func make_button(label_text, action):
 func _input(event):
 	# the Esc key opens and closes the menu
 	if event.is_action_pressed("ui_cancel"):
-		toggle_pause()
+		# Esc inside the settings screen goes back to the pause menu
+		if visible and settings_panel.visible:
+			close_settings()
+		else:
+			toggle_pause()
 		get_viewport().set_input_as_handled()
 
 func toggle_pause():
@@ -66,6 +81,9 @@ func toggle_pause():
 func pause():
 	get_tree().paused = true
 	visible = true
+	# always start on the pause menu, not on the settings
+	settings_panel.visible = false
+	box.visible = true
 	# show the mouse so the buttons can be clicked
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	resume_button.grab_focus()
@@ -77,6 +95,18 @@ func resume():
 	var player = get_tree().current_scene.get_node_or_null("ProtoController")
 	if player != null and player.has_method("capture_mouse"):
 		player.capture_mouse()
+
+func open_settings():
+	box.visible = false
+	settings_panel.visible = true
+
+func close_settings():
+	settings_panel.visible = false
+	box.visible = true
+	resume_button.grab_focus()
+
+func _on_settings_changed():
+	get_tree().current_scene.apply_settings()
 
 func restart():
 	get_tree().paused = false

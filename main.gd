@@ -10,6 +10,22 @@ var has_key = false
 var game_over = false
 var game_won = false
 
+# the run timer and the best time, in seconds (0 = no best time yet)
+var elapsed = 0.0
+var best_time = 0.0
+
+# the sword gets stronger with every upgrade gem
+var sword_level = 1
+var sword_damage = 1
+var sword_reach = 3.0
+
+# the normal mouse speed of the controller, before the sensitivity setting
+var base_look_speed = 0.0
+
+# torches that go out when the player walks by
+var darkness_timer = 0.0
+var torch_message_shown = false
+
 # becomes true when the walking map for the zombies is ready
 var nav_ready = false
 
@@ -18,6 +34,7 @@ var health_bar = null
 var battery_bar = null
 var stamina_bar = null
 var key_label = null
+var time_label = null
 var message_label = null
 var death_label = null
 var win_label = null
@@ -31,11 +48,15 @@ var boss_label = null
 # counts the messages, so an old message does not hide a new one
 var message_id = 0
 
-# the red screen flash and the camera shake
+# the red screen flash and the camera effects
 var hit_flash = null
 var camera = null
 var shake_time = 0.0
 var shake_power = 0.0
+
+# the head bob while walking
+var bob_phase = 0.0
+var bob_amount = 0.0
 
 func _ready():
 	# look for the labels by their names anywhere inside Main
@@ -54,6 +75,11 @@ func _ready():
 	for item in get_tree().get_nodes_in_group("coins"):
 		total_coins += item.worth
 	update_label()
+
+	# load the best time from the save file, if there is one
+	var config = ConfigFile.new()
+	if config.load("user://deepvault.cfg") == OK:
+		best_time = config.get_value("time", "best", 0.0)
 
 	var hud = find_child("HUD", true, false)
 	if hud != null:
@@ -84,6 +110,17 @@ func _ready():
 		green_fill.bg_color = Color(0.2, 0.75, 0.25)
 		stamina_bar.add_theme_stylebox_override("fill", green_fill)
 		hud.add_child(stamina_bar)
+
+		# the timer text, in the bottom right corner
+		time_label = Label.new()
+		time_label.text = "Time: 00:00.0\nBest: --:--.-"
+		time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		time_label.add_theme_font_size_override("font_size", 22)
+		time_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		time_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		time_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud.add_child(time_label)
+		time_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
 
 		# the message text, near the bottom of the screen
 		message_label = Label.new()
@@ -124,10 +161,13 @@ func _ready():
 		hit_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud.add_child(hit_flash)
 
-	# find the player and its camera, the camera is shaken with its offsets
+	# find the player and its camera, the camera moves with its offsets
 	player = get_node_or_null("ProtoController")
 	if player != null:
 		camera = player.find_child("Camera3D", true, false)
+
+	# use the saved mouse sensitivity and volume
+	apply_settings()
 
 	# build the walking map for the zombies, the dungeon is already placed
 	nav_region = find_child("NavRegion", true, false)
@@ -137,9 +177,122 @@ func _ready():
 	else:
 		print("NavRegion not found, zombies walk in straight lines")
 
+# applies the saved settings, the pause menu calls this too
+func apply_settings():
+	var settings = SettingsPanel.load_settings()
+	SettingsPanel.apply_volume(settings["volume"])
+	if player == null:
+		return
+	if not ("look_speed" in player):
+		print("The controller has no look_speed setting")
+		return
+	# remember the normal mouse speed the first time
+	if base_look_speed == 0.0:
+		base_look_speed = player.look_speed
+	player.look_speed = base_look_speed * settings["sensitivity"]
+
 func _process(delta):
+	update_timer(delta)
 	update_stamina(delta)
-	update_shake(delta)
+	update_camera(delta)
+	update_darkness(delta)
+
+# the head bob and the shake move the camera together
+func update_camera(delta):
+	if camera == null:
+		return
+
+	# how fast the player moves on the floor
+	var flat_speed = 0.0
+	var on_floor = false
+	if player != null:
+		flat_speed = Vector2(player.velocity.x, player.velocity.z).length()
+		on_floor = player.is_on_floor()
+
+	# the bob is strong while walking, and it fades out when standing still
+	var target_bob = 0.0
+	if on_floor and flat_speed > 1.0 and not game_over and not game_won:
+		target_bob = clamp(flat_speed / 6.0, 0.5, 1.3)
+	bob_amount = lerp(bob_amount, target_bob, delta * 8.0)
+	bob_phase += delta * flat_speed * 1.4
+
+	# up and down twice for every sway left and right
+	var offset_y = sin(bob_phase * 2.0) * 0.035 * bob_amount
+	var offset_x = sin(bob_phase) * 0.02 * bob_amount
+
+	# the shake is added on top
+	if shake_time > 0:
+		shake_time -= delta
+		offset_x += randf_range(-shake_power, shake_power)
+		offset_y += randf_range(-shake_power, shake_power)
+
+	camera.h_offset = offset_x
+	camera.v_offset = offset_y
+
+# sometimes a torch near the player goes out
+func update_darkness(delta):
+	if player == null or game_over or game_won:
+		return
+	# the first 20 seconds are always safe
+	if elapsed < 20.0:
+		return
+	# only check once every second
+	darkness_timer -= delta
+	if darkness_timer > 0:
+		return
+	darkness_timer = 1.0
+
+	# count the dark torches and collect the burning torches close to the player
+	var dark_count = 0
+	var near_torches = []
+	for torch in get_tree().get_nodes_in_group("torch_lights"):
+		if not torch.is_lit():
+			dark_count += 1
+		else:
+			var distance = torch.global_position.distance_to(player.global_position)
+			if distance < 7.0:
+				near_torches.append(torch)
+
+	# no more than 5 dark torches at the same time
+	if dark_count >= 5 or near_torches.is_empty():
+		return
+
+	# each second there is a 10 percent chance that one torch goes out
+	if randf() < 0.10:
+		var chosen = near_torches.pick_random()
+		chosen.go_out(40.0)
+		# the message shows only the first time
+		if not torch_message_shown:
+			torch_message_shown = true
+			show_message("A torch goes out...", 2.5)
+
+# the clock counts up until the player dies or wins
+func update_timer(delta):
+	if game_over or game_won:
+		return
+	elapsed += delta
+	update_time_label()
+
+func update_time_label():
+	if time_label == null:
+		return
+	var best_text = "--:--.-"
+	if best_time > 0:
+		best_text = format_time(best_time)
+	time_label.text = "Time: " + format_time(elapsed) + "\nBest: " + best_text
+
+# turns seconds into text like 01:05.3
+func format_time(seconds_total):
+	var minutes = int(seconds_total / 60.0)
+	var seconds = seconds_total - minutes * 60
+	return "%02d:%04.1f" % [minutes, seconds]
+
+# saves the best time, and keeps the settings that are in the same file
+func save_best_time():
+	var config = ConfigFile.new()
+	config.load("user://deepvault.cfg")
+	config.set_value("time", "best", best_time)
+	config.save("user://deepvault.cfg")
 
 # sprinting uses stamina, resting gives it back
 func update_stamina(delta):
@@ -171,21 +324,16 @@ func update_stamina(delta):
 	if stamina_bar != null:
 		stamina_bar.value = stamina
 
-func update_shake(delta):
-	if camera == null:
-		return
-	if shake_time > 0:
-		shake_time -= delta
-		# move the camera a little in a random direction
-		camera.h_offset = randf_range(-shake_power, shake_power)
-		camera.v_offset = randf_range(-shake_power, shake_power)
-	else:
-		camera.h_offset = 0.0
-		camera.v_offset = 0.0
-
 func _on_nav_baked():
 	nav_ready = true
 	print("Zombie walking map is ready")
+
+# the upgrade gem calls this
+func upgrade_sword():
+	sword_level += 1
+	sword_damage = sword_level
+	sword_reach = 3.0 + 0.4 * (sword_level - 1)
+	show_message("Sword upgraded! Level " + str(sword_level), 2.5)
 
 # the boss calls these three functions
 func show_boss_bar(boss_name, max_health, health):
@@ -300,11 +448,24 @@ func win_game():
 	if game_over or game_won:
 		return
 	game_won = true
-	print("You found all the coins! YOU WIN")
+	print("You found all the coins! YOU WIN, time: ", format_time(elapsed))
 	if player != null:
 		player.can_move = false
+
+	# is this the fastest win so far?
+	var new_best = false
+	if best_time <= 0 or elapsed < best_time:
+		best_time = elapsed
+		new_best = true
+		save_best_time()
+	update_time_label()
+
+	# show the win text with the time
 	if win_label != null:
+		win_label.text = "YOU WIN\nTime: " + format_time(elapsed)
+		if new_best:
+			win_label.text += "\nNEW BEST TIME!"
 		win_label.visible = true
-	# wait 3 seconds, then restart the level
-	await get_tree().create_timer(3.0).timeout
+	# wait 4 seconds, then restart the level
+	await get_tree().create_timer(4.0).timeout
 	get_tree().reload_current_scene()

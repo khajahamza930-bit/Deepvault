@@ -4,12 +4,16 @@ extends Control
 @export var game_scene: PackedScene
 
 var play_button = null
+var box = null
+var settings_panel = null
 
 func _ready():
 	# the mouse must be visible so the buttons can be clicked
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# make sure the game is not paused
 	get_tree().paused = false
+	# use the saved volume right away
+	SettingsPanel.apply_volume(SettingsPanel.load_settings()["volume"])
 
 	# fill the whole screen
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -26,7 +30,7 @@ func _ready():
 	add_child(center)
 
 	# a column for the title, the best time and the buttons
-	var box = VBoxContainer.new()
+	box = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	center.add_child(box)
 
@@ -61,7 +65,14 @@ func _ready():
 
 	play_button = make_button("Play", start_game)
 	box.add_child(play_button)
+	box.add_child(make_button("Settings", open_settings))
 	box.add_child(make_button("Quit", quit_game))
+
+	# the settings screen, hidden until the player opens it
+	settings_panel = SettingsPanel.new()
+	settings_panel.visible = false
+	settings_panel.closed.connect(close_settings)
+	center.add_child(settings_panel)
 
 	# the whole menu fades in slowly
 	modulate.a = 0.0
@@ -91,6 +102,15 @@ func format_time(seconds_total):
 	var minutes = int(seconds_total / 60.0)
 	var seconds = seconds_total - minutes * 60
 	return "%02d:%04.1f" % [minutes, seconds]
+
+func open_settings():
+	box.visible = false
+	settings_panel.visible = true
+
+func close_settings():
+	settings_panel.visible = false
+	box.visible = true
+	play_button.grab_focus()
 
 func start_game():
 	if game_scene == null:
