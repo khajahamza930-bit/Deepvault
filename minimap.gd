@@ -42,7 +42,7 @@ func _ready():
 	# the map must not block the mouse
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func _process(delta):
+func _process(_delta):
 	# draw the map again every frame
 	if visible:
 		queue_redraw()
