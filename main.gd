@@ -40,6 +40,7 @@ var death_label = null
 var win_label = null
 var nav_region = null
 var player = null
+var minimap = null
 
 # the boss health bar and its name
 var boss_bar = null
@@ -121,6 +122,11 @@ func _ready():
 		time_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud.add_child(time_label)
 		time_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+
+		# the minimap, in the bottom left corner
+		minimap = Minimap.new()
+		hud.add_child(minimap)
+		minimap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
 
 		# the message text, near the bottom of the screen
 		message_label = Label.new()
