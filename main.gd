@@ -1,5 +1,8 @@
 extends Node3D
 
+# the red warning starts at this health
+const LOW_HEALTH = 35
+
 var coins = 0
 var total_coins = 0
 var player_health = 100
@@ -59,6 +62,10 @@ var shake_power = 0.0
 var bob_phase = 0.0
 var bob_amount = 0.0
 
+# the red edges of the screen when the health is low
+var low_health_material = null
+var pulse_time = 0.0
+
 func _ready():
 	# look for the labels by their names anywhere inside Main
 	coin_label = find_child("CoinLabel", true, false)
@@ -84,6 +91,28 @@ func _ready():
 
 	var hud = find_child("HUD", true, false)
 	if hud != null:
+		# the red edges for low health, they are drawn first, under everything else
+		var low_health_rect = ColorRect.new()
+		low_health_rect.color = Color(0, 0, 0, 0)
+		low_health_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		low_health_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var shader = Shader.new()
+		shader.code = """
+shader_type canvas_item;
+uniform float strength : hint_range(0.0, 1.0) = 0.0;
+void fragment() {
+	vec2 from_middle = UV - vec2(0.5);
+	float distance_out = length(from_middle) * 1.6;
+	float edge = smoothstep(0.35, 1.0, distance_out);
+	COLOR = vec4(0.7, 0.0, 0.0, edge * strength);
+}
+"""
+		low_health_material = ShaderMaterial.new()
+		low_health_material.shader = shader
+		low_health_rect.material = low_health_material
+		hud.add_child(low_health_rect)
+		hud.move_child(low_health_rect, 0)
+
 		# the battery bar, under the coin counter
 		battery_bar = ProgressBar.new()
 		battery_bar.max_value = 100
@@ -202,6 +231,24 @@ func _process(delta):
 	update_stamina(delta)
 	update_camera(delta)
 	update_darkness(delta)
+	update_low_health(delta)
+
+# the red edges get stronger and pulse like a heartbeat when health is low
+func update_low_health(delta):
+	if low_health_material == null:
+		return
+	var strength = 0.0
+	if game_over:
+		# on the death screen the red edges stay full
+		strength = 1.0
+	elif not game_won and player_health <= LOW_HEALTH:
+		pulse_time += delta
+		# 0 at the start of the warning, 1 when the health is zero
+		var danger = float(LOW_HEALTH - player_health) / LOW_HEALTH
+		# a slow pulse, and the lower the health the stronger the red
+		strength = (0.35 + 0.65 * danger) * (0.6 + 0.4 * sin(pulse_time * 6.0))
+		strength = clamp(strength, 0.0, 1.0)
+	low_health_material.set_shader_parameter("strength", strength)
 
 # the head bob and the shake move the camera together
 func update_camera(delta):
