@@ -3,6 +3,11 @@ extends Node3D
 # the red warning starts at this health
 const LOW_HEALTH = 35
 
+# the shield block
+const BLOCK_DRAIN = 6.0      # stamina lost per second while the shield is up
+const BLOCK_COST = 15.0      # stamina lost for every blocked bite
+const BLOCK_KEEP = 0.3       # a blocked bite does 30 percent of its damage
+
 var coins = 0
 var total_coins = 0
 var player_health = 100
@@ -12,6 +17,11 @@ var tired = false
 var has_key = false
 var game_over = false
 var game_won = false
+
+# true while the player holds the shield up
+var blocking = false
+var shield = null
+var normal_speed = 0.0
 
 # the run timer and the best time, in seconds (0 = no best time yet)
 var elapsed = 0.0
@@ -200,6 +210,23 @@ void fragment() {
 	player = get_node_or_null("ProtoController")
 	if player != null:
 		camera = player.find_child("Camera3D", true, false)
+		# remember the normal walking speed, the shield slows the player down
+		if "base_speed" in player:
+			normal_speed = player.base_speed
+
+	# build the shield, it hangs on the camera and starts below the screen
+	if camera != null:
+		shield = MeshInstance3D.new()
+		var plate = BoxMesh.new()
+		plate.size = Vector3(0.55, 0.75, 0.05)
+		var steel = StandardMaterial3D.new()
+		steel.albedo_color = Color(0.4, 0.43, 0.5)
+		steel.metallic = 0.7
+		steel.roughness = 0.4
+		plate.material = steel
+		shield.mesh = plate
+		shield.position = Vector3(-0.35, -0.9, -0.5)
+		camera.add_child(shield)
 
 	# use the saved mouse sensitivity and volume
 	apply_settings()
@@ -228,10 +255,31 @@ func apply_settings():
 
 func _process(delta):
 	update_timer(delta)
+	update_block(delta)
 	update_stamina(delta)
 	update_camera(delta)
 	update_darkness(delta)
 	update_low_health(delta)
+
+# holding the right mouse button raises the shield
+func update_block(delta):
+	# the shield can only be raised with some stamina left
+	var can_block = not tired and stamina > 0.0 and not game_over and not game_won
+	blocking = Input.is_action_pressed("block") and can_block
+
+	# the shield slides up and down in front of the camera
+	if shield != null:
+		var target = Vector3(-0.35, -0.9, -0.5)
+		if blocking:
+			target = Vector3(-0.12, -0.12, -0.5)
+		shield.position = shield.position.lerp(target, delta * 14.0)
+
+	# the player walks slower with the shield up
+	if player != null and normal_speed > 0.0:
+		if blocking:
+			player.base_speed = normal_speed * 0.5
+		else:
+			player.base_speed = normal_speed
 
 # the red edges get stronger and pulse like a heartbeat when health is low
 func update_low_health(delta):
@@ -347,7 +395,7 @@ func save_best_time():
 	config.set_value("time", "best", best_time)
 	config.save("user://deepvault.cfg")
 
-# sprinting uses stamina, resting gives it back
+# sprinting and the shield use stamina, resting gives it back
 func update_stamina(delta):
 	if player == null or game_over or game_won:
 		return
@@ -355,17 +403,25 @@ func update_stamina(delta):
 	# is the player really moving?
 	var flat_speed = Vector2(player.velocity.x, player.velocity.z).length()
 	var moving = flat_speed > 1.0
-	var wants_sprint = Input.is_action_pressed("sprint") and moving
+	# no sprinting with the shield up
+	var wants_sprint = Input.is_action_pressed("sprint") and moving and not blocking
 
 	# a tired player must rest until the stamina is back to 30
 	if tired and stamina >= 30.0:
 		tired = false
-	var can_run = not tired and stamina > 0.0
+	var can_run = not tired and stamina > 0.0 and not blocking
 
 	# the controller only sprints when can_sprint is on
 	player.can_sprint = can_run
 
-	if wants_sprint and can_run:
+	if blocking:
+		# holding the shield up slowly uses stamina
+		stamina -= BLOCK_DRAIN * delta
+		if stamina <= 0.0:
+			stamina = 0.0
+			tired = true
+			show_message("Your arms are tired!", 1.5)
+	elif wants_sprint and can_run:
 		stamina -= 25.0 * delta
 		if stamina <= 0.0:
 			stamina = 0.0
@@ -467,7 +523,23 @@ func update_label():
 func damage_player(amount):
 	if game_over or game_won:
 		return
-	player_health = max(0, player_health - amount)
+
+	var final_damage = amount
+	if blocking:
+		if stamina >= BLOCK_COST:
+			# the shield takes the bite, it costs stamina
+			stamina -= BLOCK_COST
+			final_damage = int(amount * BLOCK_KEEP)
+			shake(0.04, 0.12)
+			show_message("Blocked!", 0.5)
+		else:
+			# not enough stamina, the guard breaks and the bite hits in full
+			stamina = 0.0
+			tired = true
+			blocking = false
+			show_message("Your guard breaks!", 1.5)
+
+	player_health = max(0, player_health - final_damage)
 	if health_bar != null:
 		health_bar.value = player_health
 	# the bite effects

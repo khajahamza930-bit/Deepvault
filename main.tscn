@@ -69,7 +69,7 @@ height = 1.8
 geometry_parsed_geometry_type = 1
 geometry_source_geometry_mode = 1
 geometry_source_group_name = &"nav_geometry"
-agent_height = 1.8
+agent_height = 2.0
 
 [node name="Main" type="Node3D" unique_id=929596719]
 script = ExtResource("1_a6jrf")

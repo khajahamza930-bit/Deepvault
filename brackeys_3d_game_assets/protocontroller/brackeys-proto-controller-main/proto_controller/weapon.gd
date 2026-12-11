@@ -1,18 +1,53 @@
 extends Node3D
 
-const DAMAGE = 1
 const COOLDOWN = 0.5    # seconds between two swings
-const REACH = 3.0       # how far the sword reaches
 
 var cooldown = 0.0
+var shown_level = 0
+
+# the blade is a node called Blade inside the weapon
+@onready var blade = get_node_or_null("Blade")
 
 func _process(delta):
 	cooldown -= delta
+
+	# when the sword level changes, the blade gets a new colour
+	var main = get_tree().current_scene
+	if main.sword_level != shown_level:
+		shown_level = main.sword_level
+		update_blade_color()
+
+	# no swinging while the shield is up
+	if main.blocking:
+		return
+
 	if Input.is_action_just_pressed("attack") and cooldown <= 0:
 		attack()
 
+# level 1 is grey, level 2 is blue, level 3 is orange
+func update_blade_color():
+	if blade == null:
+		return
+	var material = StandardMaterial3D.new()
+	if shown_level == 1:
+		material.albedo_color = Color(0.7, 0.7, 0.75)
+	elif shown_level == 2:
+		material.albedo_color = Color(0.2, 0.5, 1.0)
+		material.emission_enabled = true
+		material.emission = Color(0.2, 0.5, 1.0)
+	else:
+		material.albedo_color = Color(1.0, 0.45, 0.1)
+		material.emission_enabled = true
+		material.emission = Color(1.0, 0.4, 0.05)
+	blade.material = material
+
 func attack():
 	cooldown = COOLDOWN
+
+	# the damage and the reach come from the sword level in main.gd
+	var main = get_tree().current_scene
+	var damage = main.sword_damage
+	var reach = main.sword_reach
 
 	# swing the weapon up and back down
 	var tween = create_tween()
@@ -35,14 +70,14 @@ func attack():
 		to_zombie.y = 0
 		var distance = to_zombie.length()
 		# too far away, skip this zombie
-		if distance > REACH:
+		if distance > reach:
 			continue
 		# 1 = straight ahead, 0 = to the side, negative = behind you
 		var in_front = forward.dot(to_zombie.normalized())
 		if in_front > 0.6:
-			zombie.take_damage(DAMAGE)
+			zombie.take_damage(damage)
 			hit_something = true
 
 	# a small shake when the sword lands a hit
 	if hit_something:
-		get_tree().current_scene.shake(0.03, 0.1)
+		main.shake(0.03, 0.1)
