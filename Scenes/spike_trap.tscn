@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bwaeramatjxhu"]
+
+[ext_resource type="Script" uid="uid://bhumx3ubk0n0f" path="res://spike_trap.gd" id="1_euutn"]
+
+[node name="SpikeTrap" type="Area3D" unique_id=513781567]
+script = ExtResource("1_euutn")

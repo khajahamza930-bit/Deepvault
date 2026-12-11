@@ -519,13 +519,13 @@ func update_label():
 	if coin_label != null:
 		coin_label.text = "Coins: " + str(coins) + "/" + str(total_coins)
 
-# a zombie calls this when it bites the player
-func damage_player(amount):
+# a zombie or a trap calls this, the shield can only block what can_block allows
+func damage_player(amount, can_block = true):
 	if game_over or game_won:
 		return
 
 	var final_damage = amount
-	if blocking:
+	if blocking and can_block:
 		if stamina >= BLOCK_COST:
 			# the shield takes the bite, it costs stamina
 			stamina -= BLOCK_COST
@@ -542,7 +542,7 @@ func damage_player(amount):
 	player_health = max(0, player_health - final_damage)
 	if health_bar != null:
 		health_bar.value = player_health
-	# the bite effects
+	# the hit effects
 	flash_screen()
 	shake(0.08, 0.25)
 	if player_health <= 0:
