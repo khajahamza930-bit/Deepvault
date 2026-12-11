@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" uid="uid://gsj40gt5n8os" path="res://Scenes/battery_pickup.tscn" id="34_0rl1p"]
 [ext_resource type="Script" uid="uid://ctxn2iq7sruyh" path="res://pause_menu.gd" id="34_4k2k6"]
 [ext_resource type="PackedScene" uid="uid://bllnj0ppxpfel" path="res://Scenes/key_pickup.tscn" id="36_ok6jj"]
+[ext_resource type="PackedScene" uid="uid://bwaeramatjxhu" path="res://Scenes/spike_trap.tscn" id="38_b1qrp"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -595,3 +596,29 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 
 
 [node name="KeyPickup3" parent="Doors" unique_id=962867647 instance=ExtResource("36_ok6jj")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 16, 0, -8)
+
+[node name="Traps" type="Node3D" parent="." unique_id=1494067868]
+
+[node name="SpikeTrap" parent="Traps" unique_id=513781567 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 13)
+
+[node name="SpikeTrap2" parent="Traps" unique_id=1942842643 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
+
+[node name="SpikeTrap3" parent="Traps" unique_id=1997472962 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 20)
+
+[node name="SpikeTrap4" parent="Traps" unique_id=951789858 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 10)
+
+[node name="SpikeTrap5" parent="Traps" unique_id=778335271 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 8)
+
+[node name="SpikeTrap6" parent="Traps" unique_id=1765132920 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 4)
+
+[node name="SpikeTrap7" parent="Traps" unique_id=301899908 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 13)
+
+[node name="SpikeTrap8" parent="Traps" unique_id=238768945 instance=ExtResource("38_b1qrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -8)
