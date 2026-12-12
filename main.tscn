@@ -38,6 +38,20 @@
 [ext_resource type="Script" uid="uid://ctxn2iq7sruyh" path="res://pause_menu.gd" id="34_4k2k6"]
 [ext_resource type="PackedScene" uid="uid://bllnj0ppxpfel" path="res://Scenes/key_pickup.tscn" id="36_ok6jj"]
 [ext_resource type="PackedScene" uid="uid://bwaeramatjxhu" path="res://Scenes/spike_trap.tscn" id="38_b1qrp"]
+[ext_resource type="PackedScene" uid="uid://do4jhh7e8rj8u" path="res://Scenes/locked_door.tscn" id="39_locked"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l3c5t"]
+size = Vector3(100, 1, 48)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l3c5t"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_l3c5t"]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"nav_geometry"
+agent_height = 2.0
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7dm0k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -59,24 +73,14 @@ fog_enabled = true
 fog_light_color = Color(0.039215688, 0.047058824, 0.078431375, 1)
 fog_density = 0.03
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_l3c5t"]
-size = Vector3(100, 1, 48)
+[sub_resource type="BoxMesh" id="BoxMesh_l3c5t"]
+size = Vector3(1.2, 0.08, 1.2)
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l3c5t"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="NavigationMesh" id="NavigationMesh_l3c5t"]
-geometry_parsed_geometry_type = 1
-geometry_source_geometry_mode = 1
-geometry_source_group_name = &"nav_geometry"
-agent_height = 2.0
+[sub_resource type="BoxShape3D" id="BoxShape3D_hqrjl"]
+size = Vector3(1.6, 1, 1.6)
 
 [node name="Main" type="Node3D" unique_id=929596719]
 script = ExtResource("1_a6jrf")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=338000561]
-environment = SubResource("Environment_0xm2m")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=368759425]
 transform = Transform3D(-0.90885913, 0.361222, -0.20855163, 2.780595e-08, 0.49999994, 0.86602545, 0.4171033, 0.78709507, -0.4544295, 0, 20.011908, 0)
@@ -486,7 +490,7 @@ text = "YOU DIED"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Win Lablel" type="Label" parent="HUD" unique_id=225716873]
+[node name="WinLabel" type="Label" parent="HUD" unique_id=225716873]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -597,6 +601,9 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 
 [node name="KeyPickup3" parent="Doors" unique_id=962867647 instance=ExtResource("36_ok6jj")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 16, 0, -8)
 
+[node name="LockedDoor" parent="Doors" unique_id=1595107221 instance=ExtResource("39_locked")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 0, 8)
+
 [node name="Traps" type="Node3D" parent="." unique_id=1494067868]
 
 [node name="SpikeTrap" parent="Traps" unique_id=513781567 instance=ExtResource("38_b1qrp")]
@@ -622,3 +629,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 13)
 
 [node name="SpikeTrap8" parent="Traps" unique_id=238768945 instance=ExtResource("38_b1qrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -8)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=338000561]
+environment = SubResource("Environment_0xm2m")
+
+[node name="SecretMechanism" type="Node3D" parent="." unique_id=497382019]
+
+[node name="SecretPressurePlate" type="Area3D" parent="SecretMechanism" unique_id=1142632204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.04, 6)
+
+[node name="PlateVisual" type="MeshInstance3D" parent="SecretMechanism/SecretPressurePlate" unique_id=1516708731]
+mesh = SubResource("BoxMesh_l3c5t")
+
+[node name="PlateCollision" type="CollisionShape3D" parent="SecretMechanism/SecretPressurePlate" unique_id=1739121923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_hqrjl")
+
+[node name="SecretDoor" type="Node3D" parent="SecretMechanism" unique_id=1600831657]
+
+[connection signal="body_entered" from="SecretMechanism/SecretPressurePlate" to="." method="_on_secret_pressure_plate_body_entered"]
