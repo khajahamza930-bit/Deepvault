@@ -79,6 +79,33 @@ size = Vector3(1.2, 0.08, 1.2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_hqrjl"]
 size = Vector3(1.6, 1, 1.6)
 
+[sub_resource type="BoxMesh" id="BoxMesh_bmbtd"]
+size = Vector3(3.6, 3.7, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bmbtd"]
+size = Vector3(3.6, 3.7, 0.35)
+
+[sub_resource type="Animation" id="Animation_come4"]
+resource_name = "open_secret_door"
+length = 1.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SecretDoor:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-16, 1.85, 8), Vector3(-16, 5.55, 8)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_h8e4i"]
+_data = {
+&"open_secret_door": SubResource("Animation_come4")
+}
+
 [node name="Main" type="Node3D" unique_id=929596719]
 script = ExtResource("1_a6jrf")
 
@@ -646,5 +673,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_hqrjl")
 
 [node name="SecretDoor" type="Node3D" parent="SecretMechanism" unique_id=1600831657]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16, 1.85, 8)
+
+[node name="DoorVisual" type="MeshInstance3D" parent="SecretMechanism/SecretDoor" unique_id=789969277]
+mesh = SubResource("BoxMesh_bmbtd")
+
+[node name="DoorBody" type="AnimatableBody3D" parent="SecretMechanism/SecretDoor" unique_id=1856315542]
+
+[node name="DoorCollision" type="CollisionShape3D" parent="SecretMechanism/SecretDoor/DoorBody" unique_id=121457110]
+shape = SubResource("BoxShape3D_bmbtd")
+
+[node name="SecretDoorAnimation" type="AnimationPlayer" parent="SecretMechanism" unique_id=128398717]
+libraries/ = SubResource("AnimationLibrary_h8e4i")
 
 [connection signal="body_entered" from="SecretMechanism/SecretPressurePlate" to="." method="_on_secret_pressure_plate_body_entered"]

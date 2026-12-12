@@ -67,6 +67,19 @@ func _draw():
 		var room_size = room.size * MAP_SCALE
 		draw_rect(Rect2(corner, room_size), Color(0.35, 0.35, 0.42, 0.9))
 
+	# Secret pressure plate marker
+	var secret_spot = to_map(Vector3(-16.0, 0.0, 8.0))
+	draw_circle(secret_spot, 7.0, Color(1.0, 0.65, 0.05, 0.95))
+	draw_circle(secret_spot, 4.0, Color(0.12, 0.08, 0.02, 1.0))
+	draw_string(
+			ThemeDB.fallback_font,
+			secret_spot + Vector2(9, 4),
+			"OPEN DOOR",
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			11,
+			Color(1.0, 0.8, 0.3)
+	)
 	var main = get_tree().current_scene
 	var player = main.player
 	if player == null:

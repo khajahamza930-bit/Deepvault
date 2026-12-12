@@ -106,10 +106,10 @@ func _ready():
 shader_type canvas_item;
 uniform float strength : hint_range(0.0, 1.0) = 0.0;
 void fragment() {
-    vec2 from_middle = UV - vec2(0.5);
-    float distance_out = length(from_middle) * 1.6;
-    float edge = smoothstep(0.35, 1.0, distance_out);
-    COLOR = vec4(0.7, 0.0, 0.0, edge * strength);
+	vec2 from_middle = UV - vec2(0.5);
+	float distance_out = length(from_middle) * 1.6;
+	float edge = smoothstep(0.35, 1.0, distance_out);
+	COLOR = vec4(0.7, 0.0, 0.0, edge * strength);
 }
 """
 
@@ -161,11 +161,11 @@ void fragment() {
 
 		minimap = Minimap.new()
 		hud.add_child(minimap)
-		minimap.set_anchors_and_offsets_preset(
-			Control.PRESET_BOTTOM_LEFT,
-			Control.PRESET_MODE_MINSIZE,
-			12
-		)
+		minimap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		minimap.offset_left = 12.0
+		minimap.offset_top = -147.2
+		minimap.offset_right = 261.6
+		minimap.offset_bottom = -12.0
 
 		message_label = Label.new()
 		message_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -642,4 +642,18 @@ func _on_secret_pressure_plate_body_entered(body: Node3D) -> void:
 	secret_mechanism_activated = true
 
 	print("SECRET MECHANISM ACTIVATED!")
-	show_message("You discovered a hidden mechanism!", 3.0)
+	show_message("A hidden stone door is opening!", 3.0)
+
+	var door_animation = get_node_or_null("SecretMechanism/SecretDoorAnimation")
+	if door_animation != null:
+		door_animation.play("open_secret_door")
+		await door_animation.animation_finished
+
+		var door_collision = get_node_or_null("SecretMechanism/SecretDoor/DoorBody/DoorCollision")
+		if door_collision is CollisionShape3D:
+			door_collision.set_deferred("disabled", true)
+			print("SECRET DOOR COLLISION DISABLED!")
+		else:
+			push_error("Secret door collision was not found.")
+	else:
+		push_error("SecretDoorAnimation node was not found.")
