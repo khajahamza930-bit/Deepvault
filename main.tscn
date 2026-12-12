@@ -39,6 +39,7 @@
 [ext_resource type="PackedScene" uid="uid://bllnj0ppxpfel" path="res://Scenes/key_pickup.tscn" id="36_ok6jj"]
 [ext_resource type="PackedScene" uid="uid://bwaeramatjxhu" path="res://Scenes/spike_trap.tscn" id="38_b1qrp"]
 [ext_resource type="PackedScene" uid="uid://do4jhh7e8rj8u" path="res://Scenes/locked_door.tscn" id="39_locked"]
+[ext_resource type="PackedScene" uid="uid://b8uy5hyrd5dkp" path="res://Scenes/chest.tscn" id="40_h8e4i"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_l3c5t"]
 size = Vector3(100, 1, 48)
@@ -105,6 +106,9 @@ tracks/0/keys = {
 _data = {
 &"open_secret_door": SubResource("Animation_come4")
 }
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f3oo0"]
+size = Vector3(3, 2, 3)
 
 [node name="Main" type="Node3D" unique_id=929596719]
 script = ExtResource("1_a6jrf")
@@ -685,5 +689,14 @@ shape = SubResource("BoxShape3D_bmbtd")
 
 [node name="SecretDoorAnimation" type="AnimationPlayer" parent="SecretMechanism" unique_id=128398717]
 libraries/ = SubResource("AnimationLibrary_h8e4i")
+
+[node name="LegendaryTreasureChest" parent="." unique_id=566100165 instance=ExtResource("40_h8e4i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 8)
+
+[node name="LegendaryTreasureArea" type="Area3D" parent="." unique_id=384468357]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LegendaryTreasureArea" unique_id=438821500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 2, 3)
+shape = SubResource("BoxShape3D_f3oo0")
 
 [connection signal="body_entered" from="SecretMechanism/SecretPressurePlate" to="." method="_on_secret_pressure_plate_body_entered"]

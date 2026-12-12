@@ -1,3 +1,4 @@
+
 extends Node3D
 
 # the red warning starts at this health
@@ -67,6 +68,12 @@ var pulse_time = 0.0
 
 # Secret mechanism
 var secret_mechanism_activated = false
+
+# Legendary treasure
+var legendary_treasure_area: Area3D = null
+var legendary_treasure_chest: Node3D = null
+var treasure_nearby = false
+var treasure_claimed = false
 
 
 func _ready():
@@ -218,6 +225,30 @@ void fragment() {
 		if "base_speed" in player:
 			normal_speed = player.base_speed
 
+	# Set up legendary treasure interaction
+	legendary_treasure_area = get_node_or_null("LegendaryTreasureArea")
+	legendary_treasure_chest = get_node_or_null("LegendaryTreasureChest")
+
+	if legendary_treasure_area != null:
+		if not legendary_treasure_area.body_entered.is_connected(
+			_on_legendary_treasure_body_entered
+		):
+			legendary_treasure_area.body_entered.connect(
+				_on_legendary_treasure_body_entered
+			)
+
+		if not legendary_treasure_area.body_exited.is_connected(
+			_on_legendary_treasure_body_exited
+		):
+			legendary_treasure_area.body_exited.connect(
+				_on_legendary_treasure_body_exited
+			)
+	else:
+		push_error("LegendaryTreasureArea node was not found.")
+
+	if legendary_treasure_chest == null:
+		push_error("LegendaryTreasureChest node was not found.")
+
 	if camera != null:
 		shield = MeshInstance3D.new()
 		var plate = BoxMesh.new()
@@ -268,6 +299,7 @@ func _process(delta):
 	update_camera(delta)
 	update_darkness(delta)
 	update_low_health(delta)
+	update_legendary_treasure()
 
 
 func update_block(delta):
@@ -631,7 +663,55 @@ func win_game():
 	get_tree().reload_current_scene()
 
 
+# LEGENDARY TREASURE
+
+func _on_legendary_treasure_body_entered(body: Node3D) -> void:
+	if body != player:
+		return
+
+	if treasure_claimed:
+		return
+
+	treasure_nearby = true
+	show_message("Press E to open the legendary chest!", 3.0)
+	print("Player entered legendary treasure area.")
+
+
+func _on_legendary_treasure_body_exited(body: Node3D) -> void:
+	if body != player:
+		return
+
+	treasure_nearby = false
+	print("Player left legendary treasure area.")
+
+
+func update_legendary_treasure() -> void:
+	if not treasure_nearby:
+		return
+
+	if treasure_claimed or game_over or game_won:
+		return
+
+	if Input.is_action_just_pressed("interact"):
+		treasure_claimed = true
+
+		print("LEGENDARY TREASURE CLAIMED!")
+
+		if legendary_treasure_chest != null:
+			legendary_treasure_chest.visible = false
+			legendary_treasure_chest.collision_layer = 0
+			legendary_treasure_chest.collision_mask = 0
+
+		upgrade_sword()
+
+		show_message(
+			"LEGENDARY TREASURE DISCOVERED!\nSword upgraded to Level " + str(sword_level),
+			4.0
+		)
+
+
 # SECRET MECHANISM
+
 func _on_secret_pressure_plate_body_entered(body: Node3D) -> void:
 	if body != player:
 		return
@@ -645,11 +725,13 @@ func _on_secret_pressure_plate_body_entered(body: Node3D) -> void:
 	show_message("A hidden stone door is opening!", 3.0)
 
 	var door_animation = get_node_or_null("SecretMechanism/SecretDoorAnimation")
+
 	if door_animation != null:
 		door_animation.play("open_secret_door")
 		await door_animation.animation_finished
 
 		var door_collision = get_node_or_null("SecretMechanism/SecretDoor/DoorBody/DoorCollision")
+
 		if door_collision is CollisionShape3D:
 			door_collision.set_deferred("disabled", true)
 			print("SECRET DOOR COLLISION DISABLED!")
