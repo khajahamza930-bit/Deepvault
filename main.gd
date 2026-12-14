@@ -1,6 +1,12 @@
 
 extends Node3D
 
+const SECRET_DOOR_SOUND = preload("res://Audio/doorOpen_1.ogg")
+
+const CHEST_OPEN_SOUND = preload("res://Audio/knifeSlice.ogg")
+const TREASURE_REWARD_SOUND = preload("res://Audio/knifeSlice2.ogg")
+const PLAYER_HURT_SOUND = preload("res://Audio/soundza-pain-grunt.wav")
+
 # the red warning starts at this health
 const LOW_HEALTH = 35
 
@@ -596,6 +602,8 @@ func damage_player(amount, can_block = true):
 			show_message("Your guard breaks!", 1.5)
 
 	player_health = max(0, player_health - final_damage)
+	if final_damage > 0:
+		play_game_sound(PLAYER_HURT_SOUND)
 
 	if health_bar != null:
 		health_bar.value = player_health
@@ -663,7 +671,15 @@ func win_game():
 	get_tree().reload_current_scene()
 
 
-# LEGENDARY TREASURE
+
+func play_game_sound(sound: AudioStream) -> void:
+	var audio = AudioStreamPlayer.new()
+	audio.stream = sound
+	audio.volume_db = -5.0
+	add_child(audio)
+	audio.finished.connect(audio.queue_free)
+	audio.play()
+	# LEGENDARY TREASURE
 
 func _on_legendary_treasure_body_entered(body: Node3D) -> void:
 	if body != player:
@@ -694,6 +710,8 @@ func update_legendary_treasure() -> void:
 
 	if Input.is_action_just_pressed("interact"):
 		treasure_claimed = true
+		play_game_sound(CHEST_OPEN_SOUND)
+		play_game_sound(TREASURE_REWARD_SOUND)
 
 		print("LEGENDARY TREASURE CLAIMED!")
 
@@ -727,6 +745,7 @@ func _on_secret_pressure_plate_body_entered(body: Node3D) -> void:
 	var door_animation = get_node_or_null("SecretMechanism/SecretDoorAnimation")
 
 	if door_animation != null:
+		play_game_sound(SECRET_DOOR_SOUND)
 		door_animation.play("open_secret_door")
 		await door_animation.animation_finished
 

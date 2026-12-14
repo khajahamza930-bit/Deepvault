@@ -1,5 +1,9 @@
 extends CharacterBody3D
 
+const ZOMBIE_HURT_SOUND = preload("res://Audio/sfxmint-zombie-groan-01.wav")
+const ZOMBIE_DEATH_SOUND = preload("res://Audio/dropLeather.ogg")
+const BOSS_ROAR_SOUND = preload("res://Audio/sfxmint-monster-roar-01.wav")
+
 # these settings can be changed for each zombie in the Inspector
 @export var speed = 2.5
 @export var health = 3
@@ -162,16 +166,30 @@ func get_chase_direction(to_player, delta):
 		return to_player.normalized()
 	return way.normalized()
 
+func play_zombie_sound(sound: AudioStream):
+	if main == null:
+		return
+	var audio = AudioStreamPlayer.new()
+	audio.stream = sound
+	audio.bus = "Master"
+	audio.volume_db = 0.0
+	main.add_child(audio)
+	audio.finished.connect(audio.queue_free)
+	audio.play()
+
 # the player's sword calls this
 func take_damage(amount):
 	# if the zombie is already dead, stop here
 	if dead:
 		return
 	health -= amount
+	if health > 0:
+		play_zombie_sound(ZOMBIE_HURT_SOUND)
 	print("Zombie health: ", health)
 	# Enter the second phase at half health.
 	if is_boss and not enraged and health <= max_health * BOSS_ENRAGE_HEALTH_RATIO:
 		enraged = true
+		play_zombie_sound(BOSS_ROAR_SOUND)
 		print("BRUTE KING ENRAGED!")
 		main.show_message(boss_name + " IS ENRAGED!", 2.0)
 
@@ -245,6 +263,7 @@ func spawn_hit_particles():
 
 func die():
 	dead = true
+	play_zombie_sound(ZOMBIE_DEATH_SOUND)
 	print("Zombie died")
 	# the boss leaves a reward
 	if is_boss:

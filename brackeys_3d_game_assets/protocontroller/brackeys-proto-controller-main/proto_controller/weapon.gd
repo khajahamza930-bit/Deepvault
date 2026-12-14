@@ -1,6 +1,8 @@
 extends Node3D
 
 const COOLDOWN = 0.5    # seconds between two swings
+const SWING_SOUND = preload("res://Audio/knifeSlice.ogg")
+const HIT_SOUND = preload("res://Audio/knifeSlice2.ogg")
 
 var cooldown = 0.0
 var shown_level = 0
@@ -41,8 +43,17 @@ func update_blade_color():
 		material.emission = Color(1.0, 0.4, 0.05)
 	blade.material = material
 
+func play_sound(sound: AudioStream):
+		var audio = AudioStreamPlayer.new()
+		audio.stream = sound
+		audio.volume_db = -5.0
+		add_child(audio)
+		audio.finished.connect(audio.queue_free)
+		audio.play()
+
 func attack():
 	cooldown = COOLDOWN
+	play_sound(SWING_SOUND)
 
 	# the damage and the reach come from the sword level in main.gd
 	var main = get_tree().current_scene
@@ -80,4 +91,5 @@ func attack():
 
 	# a small shake when the sword lands a hit
 	if hit_something:
+		play_sound(HIT_SOUND)
 		main.shake(0.03, 0.1)
