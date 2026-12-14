@@ -15,6 +15,12 @@ const KNOCKBACK_POWER = 6.0  # how hard a hit pushes the zombie back
 const PATH_TIME = 0.3        # how often the way to the player is updated
 const STUN_TIME = 0.3        # seconds a zombie cannot move or bite after a hit
 
+# Brute King second phase.
+const BOSS_ENRAGE_HEALTH_RATIO = 0.5
+const BOSS_ENRAGE_SPEED_MULTIPLIER = 1.3
+const BOSS_ENRAGE_DAMAGE_MULTIPLIER = 1.35
+const BOSS_ENRAGE_BITE_TIME_MULTIPLIER = 0.8
+
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var main = null
 var player = null
@@ -27,6 +33,7 @@ var knockback = Vector3.ZERO
 var max_health = 3
 var boss_bar_shown = false
 var dead = false
+var enraged = false
 
 # all the mesh parts of the zombie, and the red material for the flash
 var meshes = []
@@ -95,15 +102,26 @@ func _physics_process(delta):
 		if distance < BITE_DISTANCE:
 			# close enough: face the player and bite every BITE_TIME seconds
 			rotation.y = atan2(to_player.x, to_player.z)
+			var attack_damage = bite_damage
+			var attack_interval = BITE_TIME
+
+			if is_boss and enraged:
+				attack_damage = int(round(bite_damage * BOSS_ENRAGE_DAMAGE_MULTIPLIER))
+				attack_interval = BITE_TIME * BOSS_ENRAGE_BITE_TIME_MULTIPLIER
+
 			if bite_timer <= 0:
-				bite_timer = BITE_TIME
-				main.damage_player(bite_damage)
+				bite_timer = attack_interval
+				main.damage_player(attack_damage)
 		elif distance < see_distance:
 			direction = get_chase_direction(to_player, delta)
 
 	if direction != Vector3.ZERO:
-		velocity.x = direction.x * speed + knockback.x
-		velocity.z = direction.z * speed + knockback.z
+		var movement_speed = speed
+		if is_boss and enraged:
+			movement_speed *= BOSS_ENRAGE_SPEED_MULTIPLIER
+
+		velocity.x = direction.x * movement_speed + knockback.x
+		velocity.z = direction.z * movement_speed + knockback.z
 		# turn the zombie to face where it walks
 		rotation.y = atan2(direction.x, direction.z)
 		model.play_clip("run")
@@ -119,6 +137,9 @@ func _physics_process(delta):
 
 # works out which way to walk to reach the player
 func get_chase_direction(to_player, delta):
+        # Boss bypasses navigation waypoints to avoid doorway bottlenecks.
+	if is_boss:
+		return to_player.normalized()
 	# until the walking map is ready, walk straight at the player
 	if not main.nav_ready:
 		return to_player.normalized()
@@ -148,6 +169,11 @@ func take_damage(amount):
 		return
 	health -= amount
 	print("Zombie health: ", health)
+	# Enter the second phase at half health.
+	if is_boss and not enraged and health <= max_health * BOSS_ENRAGE_HEALTH_RATIO:
+		enraged = true
+		print("BRUTE KING ENRAGED!")
+		main.show_message(boss_name + " IS ENRAGED!", 2.0)
 
 	# the boss bar follows the boss health
 	if is_boss:
