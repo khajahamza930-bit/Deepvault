@@ -167,13 +167,13 @@ void fragment() {
 		battery_bar.max_value = 100
 		battery_bar.value = battery
 		battery_bar.show_percentage = false
-		battery_bar.position = Vector2(10, 60)
+		battery_bar.position = Vector2(18, 60)
 		battery_bar.custom_minimum_size = Vector2(200, 16)
 		hud.add_child(battery_bar)
 
 		key_label = Label.new()
 		key_label.text = "Key: none"
-		key_label.position = Vector2(10, 82)
+		key_label.position = Vector2(18, 82)
 		key_label.add_theme_font_size_override("font_size", 20)
 		hud.add_child(key_label)
 
@@ -181,7 +181,7 @@ void fragment() {
 		stamina_bar.max_value = 100
 		stamina_bar.value = stamina
 		stamina_bar.show_percentage = false
-		stamina_bar.position = Vector2(10, 112)
+		stamina_bar.position = Vector2(18, 112)
 		stamina_bar.custom_minimum_size = Vector2(200, 12)
 
 		var green_fill = StyleBoxFlat.new()
