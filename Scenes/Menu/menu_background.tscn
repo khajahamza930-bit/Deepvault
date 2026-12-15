@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cbhhreynb6652"]
+
+[ext_resource type="Script" uid="uid://cjq77x8oh6t1f" path="res://Scenes/Menu/menu_background.gd" id="1_background"]
+
+[node name="MenuBackground" type="Node3D" unique_id=2071010148]
+script = ExtResource("1_background")
