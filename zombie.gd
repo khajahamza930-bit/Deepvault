@@ -26,6 +26,10 @@ const BOSS_ENRAGE_SPEED_MULTIPLIER = 1.3
 const BOSS_ENRAGE_DAMAGE_MULTIPLIER = 1.35
 const BOSS_ENRAGE_BITE_TIME_MULTIPLIER = 0.8
 
+const BOSS_ARENA_MIN_X = -3.5
+const BOSS_ARENA_MAX_X = 15.5
+const BOSS_ARENA_MIN_Z = -15.5
+const BOSS_ARENA_MAX_Z = -0.75
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var main = null
 var player = null
@@ -94,6 +98,7 @@ func _physics_process(delta):
 		knockback = knockback.move_toward(Vector3.ZERO, 20.0 * delta)
 		model.play_clip("idle")
 		move_and_slide()
+		_keep_boss_inside_arena()
 		return
 
 	var direction = Vector3.ZERO
@@ -103,8 +108,10 @@ func _physics_process(delta):
 		to_player.y = 0
 		var distance = to_player.length()
 
-		# the boss bar shows when the boss first notices the player
-		if is_boss and not boss_bar_shown and distance < see_distance:
+		# The boss activates only when the player enters his room.
+		var player_inside_boss_room = is_boss and player.global_position.x >= BOSS_ARENA_MIN_X and player.global_position.x <= BOSS_ARENA_MAX_X and player.global_position.z >= BOSS_ARENA_MIN_Z and player.global_position.z <= BOSS_ARENA_MAX_Z
+
+		if is_boss and player_inside_boss_room and not boss_bar_shown:
 			boss_bar_shown = true
 			main.show_boss_bar(boss_name, max_health, health)
 
@@ -116,21 +123,31 @@ func _physics_process(delta):
 		zombie_offset_from_home.y = 0
 		var zombie_inside_home_area = Vector2(zombie_offset_from_home.x, zombie_offset_from_home.z).length() <= home_radius
 
-		if not is_boss and (not player_inside_home_area or not zombie_inside_home_area):
+		if is_boss:
+			if player_inside_boss_room:
+				if distance < BITE_DISTANCE:
+					rotation.y = atan2(to_player.x, to_player.z)
+					var attack_damage = bite_damage
+					var attack_interval = BITE_TIME
+					if enraged:
+						attack_damage = int(round(bite_damage * BOSS_ENRAGE_DAMAGE_MULTIPLIER))
+						attack_interval = BITE_TIME * BOSS_ENRAGE_BITE_TIME_MULTIPLIER
+					if bite_timer <= 0:
+						bite_timer = attack_interval
+						main.damage_player(attack_damage)
+				else:
+					direction = get_chase_direction(to_player, delta)
+			else:
+				direction = Vector3.ZERO
+		elif not player_inside_home_area or not zombie_inside_home_area:
 			var return_to_home = home_position - global_position
 			return_to_home.y = 0
 			if return_to_home.length() > 0.6:
 				direction = return_to_home.normalized()
 		elif distance < BITE_DISTANCE:
-			# close enough: face the player and bite every BITE_TIME seconds
 			rotation.y = atan2(to_player.x, to_player.z)
 			var attack_damage = bite_damage
 			var attack_interval = BITE_TIME
-
-			if is_boss and enraged:
-				attack_damage = int(round(bite_damage * BOSS_ENRAGE_DAMAGE_MULTIPLIER))
-				attack_interval = BITE_TIME * BOSS_ENRAGE_BITE_TIME_MULTIPLIER
-
 			if bite_timer <= 0:
 				bite_timer = attack_interval
 				main.damage_player(attack_damage)
@@ -143,10 +160,8 @@ func _physics_process(delta):
 		var movement_speed = speed
 		if is_boss and enraged:
 			movement_speed *= BOSS_ENRAGE_SPEED_MULTIPLIER
-
 		velocity.x = direction.x * movement_speed + knockback.x
 		velocity.z = direction.z * movement_speed + knockback.z
-		# turn the zombie to face where it walks
 		rotation.y = atan2(direction.x, direction.z)
 		model.play_clip("run")
 	else:
@@ -154,11 +169,28 @@ func _physics_process(delta):
 		velocity.z = knockback.z
 		model.play_clip("idle")
 
-	# the push from a hit slowly fades away
 	knockback = knockback.move_toward(Vector3.ZERO, 20.0 * delta)
-
 	move_and_slide()
+	_keep_boss_inside_arena()
 
+func _keep_boss_inside_arena():
+	if not is_boss:
+		return
+
+	var clamped_position = global_position
+	var hit_x_boundary = clamped_position.x < BOSS_ARENA_MIN_X or clamped_position.x > BOSS_ARENA_MAX_X
+	var hit_z_boundary = clamped_position.z < BOSS_ARENA_MIN_Z or clamped_position.z > BOSS_ARENA_MAX_Z
+	clamped_position.x = clampf(clamped_position.x, BOSS_ARENA_MIN_X, BOSS_ARENA_MAX_X)
+	clamped_position.z = clampf(clamped_position.z, BOSS_ARENA_MIN_Z, BOSS_ARENA_MAX_Z)
+
+	if hit_x_boundary:
+		velocity.x = 0.0
+		knockback.x = 0.0
+	if hit_z_boundary:
+		velocity.z = 0.0
+		knockback.z = 0.0
+
+	global_position = clamped_position
 # works out which way to walk to reach the player
 func get_chase_direction(to_player, delta):
         # Boss bypasses navigation waypoints to avoid doorway bottlenecks.
