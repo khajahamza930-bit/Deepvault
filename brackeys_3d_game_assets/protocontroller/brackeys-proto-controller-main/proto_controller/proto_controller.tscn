@@ -14,6 +14,27 @@ height = 1.8
 radius = 0.4
 height = 1.8
 
+[sub_resource type="StandardMaterial3D" id="SwordSteel"]
+albedo_color = Color(0.72, 0.75, 0.8, 1)
+metallic = 0.85
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="SwordGold"]
+albedo_color = Color(0.83, 0.55, 0.16, 1)
+metallic = 0.75
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="SwordLeather"]
+albedo_color = Color(0.16, 0.065, 0.035, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="SwordGlove"]
+albedo_color = Color(0.12, 0.09, 0.075, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="SwordSleeve"]
+albedo_color = Color(0.19, 0.12, 0.09, 1)
+roughness = 0.95
 [node name="ProtoController" type="CharacterBody3D" unique_id=1013506021]
 
 [node name="Mesh" type="MeshInstance3D" parent="." unique_id=1398435264]
@@ -39,7 +60,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -0.35, -0.6)
 script = ExtResource("1_h2ggb")
 
 [node name="Blade" type="CSGBox3D" parent="Head/Camera3D/Weapon" unique_id=238201613]
-transform = Transform3D(0.079990126, -0.0012565854, 0, 0.0012565854, 0.079990126, 0, 0, 0, 0.08, 0, 0, -0.45)
+position = Vector3(0, 0.36, 0)
+size = Vector3(0.12, 0.95, 0.045)
+material = SubResource("SwordSteel")
+
+[node name="Crossguard" type="CSGBox3D" parent="Head/Camera3D/Weapon"]
+position = Vector3(0, -0.13, 0)
+size = Vector3(0.42, 0.07, 0.09)
+material = SubResource("SwordGold")
+
+[node name="Grip" type="CSGBox3D" parent="Head/Camera3D/Weapon"]
+position = Vector3(0, -0.30, 0.02)
+size = Vector3(0.095, 0.28, 0.095)
+material = SubResource("SwordLeather")
+
+[node name="Pommel" type="CSGBox3D" parent="Head/Camera3D/Weapon"]
+position = Vector3(0, -0.48, 0.02)
+size = Vector3(0.14, 0.12, 0.12)
+material = SubResource("SwordGold")
+
+[node name="Hand" type="CSGBox3D" parent="Head/Camera3D/Weapon"]
+position = Vector3(0, -0.29, 0.14)
+size = Vector3(0.19, 0.19, 0.16)
+material = SubResource("SwordGlove")
+
+[node name="Forearm" type="CSGBox3D" parent="Head/Camera3D/Weapon"]
+position = Vector3(0, -0.62, 0.23)
+size = Vector3(0.19, 0.43, 0.19)
+material = SubResource("SwordSleeve")
 
 [node name="Flashlight" type="SpotLight3D" parent="Head/Camera3D" unique_id=59724937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
