@@ -83,8 +83,39 @@ var treasure_claimed = false
 
 
 func _ready():
+	var ambience_stream: AudioStreamOggVorbis = preload("res://Audio/dungeon-ambience.ogg")
+	ambience_stream.loop = true
+
+	var ambience_player = AudioStreamPlayer.new()
+	ambience_player.name = "DungeonAmbience"
+	ambience_player.stream = ambience_stream
+	ambience_player.volume_db = -18.0
+	add_child(ambience_player)
+	ambience_player.play()
 	coin_label = find_child("CoinLabel", true, false)
 	health_bar = find_child("HealthBar", true, false)
+
+	# HUD visual layout styling
+	if coin_label != null:
+		coin_label.position = Vector2(18, 18)
+		coin_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
+		coin_label.add_theme_font_size_override("font_size", 24)
+
+	if health_bar != null:
+		health_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		health_bar.offset_left = -218
+		health_bar.offset_top = 18
+		health_bar.offset_right = -18
+		health_bar.offset_bottom = 44
+		health_bar.custom_minimum_size = Vector2(200, 26)
+
+		var health_background = StyleBoxFlat.new()
+		health_background.bg_color = Color(0.08, 0.08, 0.10, 0.9)
+		health_bar.add_theme_stylebox_override("background", health_background)
+
+		var health_fill = StyleBoxFlat.new()
+		health_fill.bg_color = Color(0.8, 0.08, 0.08)
+		health_bar.add_theme_stylebox_override("fill", health_fill)
 	death_label = find_child("DeathLabel", true, false)
 	win_label = find_child("WinLabel", true, false)
 

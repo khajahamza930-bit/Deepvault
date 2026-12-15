@@ -428,6 +428,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 8)
 script = ExtResource("22_0odxb")
 speed = 1.6
+speed = 1.6
 health = 6
 bite_damage = 20
 see_distance = 6.0
@@ -444,7 +445,8 @@ shape = SubResource("CapsuleShape3D_l3c5t")
 [node name="Zombie3" type="CharacterBody3D" parent="Enemies" unique_id=909384807]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 40, 0, 6)
 script = ExtResource("22_0odxb")
-speed = 4.5
+speed = 1.6
+speed = 1.6
 health = 2
 bite_damage = 5
 see_distance = 11.0
@@ -480,7 +482,8 @@ shape = SubResource("CapsuleShape3D_brute_king")
 [node name="Zombie5" type="CharacterBody3D" parent="Enemies" unique_id=1167702813]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 8, 0, 24)
 script = ExtResource("22_0odxb")
-speed = 4.5
+speed = 1.6
+speed = 1.6
 health = 2
 bite_damage = 5
 see_distance = 11.0
@@ -497,6 +500,7 @@ shape = SubResource("CapsuleShape3D_l3c5t")
 [node name="Zombie6" type="CharacterBody3D" parent="Enemies" unique_id=2033333299]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 40, 0, 12)
 script = ExtResource("22_0odxb")
+speed = 1.6
 speed = 1.6
 health = 6
 bite_damage = 20

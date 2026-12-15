@@ -118,5 +118,3 @@ func hurt_body(body):
 		# spike damage cannot be blocked with the shield
 		main.damage_player(damage, false)
 		main.show_message("Spikes!", 1.0)
-	elif body.has_method("take_damage"):
-		body.take_damage(1)

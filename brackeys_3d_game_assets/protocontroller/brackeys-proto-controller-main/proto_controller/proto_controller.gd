@@ -5,6 +5,19 @@
 
 extends CharacterBody3D
 
+const FOOTSTEP_SOUNDS: Array[AudioStream] = [
+	preload("res://Audio/footstep00.ogg"),
+	preload("res://Audio/footstep01.ogg"),
+	preload("res://Audio/footstep02.ogg"),
+	preload("res://Audio/footstep03.ogg"),
+	preload("res://Audio/footstep04.ogg"),
+	preload("res://Audio/footstep05.ogg"),
+	preload("res://Audio/footstep06.ogg"),
+	preload("res://Audio/footstep07.ogg"),
+	preload("res://Audio/footstep08.ogg"),
+	preload("res://Audio/footstep09.ogg")
+]
+
 ## Can we move around?
 @export var can_move : bool = true
 ## Are we affected by gravity?
@@ -48,6 +61,8 @@ var mouse_captured : bool = false
 var look_rotation : Vector2
 var move_speed : float = 0.0
 var freeflying : bool = false
+var footstep_timer: float = 0.0
+var last_footstep_index: int = -1
 
 ## IMPORTANT REFERENCES
 @onready var head: Node3D = $Head
@@ -75,6 +90,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			enable_freefly()
 		else:
 			disable_freefly()
+
+func play_footstep() -> void:
+		var sound_index := randi_range(0, FOOTSTEP_SOUNDS.size() - 1)
+		if sound_index == last_footstep_index:
+				sound_index = (sound_index + 1) % FOOTSTEP_SOUNDS.size()
+		last_footstep_index = sound_index
+
+		var audio := AudioStreamPlayer.new()
+		audio.stream = FOOTSTEP_SOUNDS[sound_index]
+		audio.volume_db = -8.0
+		add_child(audio)
+		audio.finished.connect(audio.queue_free)
+		audio.play()
+
 
 func _physics_process(delta: float) -> void:
 	# If freeflying, handle freefly and nothing else
@@ -117,6 +146,14 @@ func _physics_process(delta: float) -> void:
 	
 	# Use velocity to actually move
 	move_and_slide()
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if is_on_floor() and horizontal_speed > 0.5:
+		footstep_timer -= delta
+		if footstep_timer <= 0.0:
+			play_footstep()
+			footstep_timer = 0.34 if move_speed == sprint_speed else 0.48
+	else:
+		footstep_timer = 0.0
 
 
 ## Rotate us to look around.

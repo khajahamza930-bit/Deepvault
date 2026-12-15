@@ -5,10 +5,11 @@ const ZOMBIE_DEATH_SOUND = preload("res://Audio/dropLeather.ogg")
 const BOSS_ROAR_SOUND = preload("res://Audio/sfxmint-monster-roar-01.wav")
 
 # these settings can be changed for each zombie in the Inspector
-@export var speed = 2.5
+@export var speed = 1.6
 @export var health = 3
 @export var bite_damage = 10
 @export var see_distance = 8.0
+@export var home_radius = 8.0
 # turn this on for the boss, the boss gets its own health bar
 @export var is_boss = false
 @export var boss_name = "BOSS"
@@ -28,9 +29,12 @@ const BOSS_ENRAGE_BITE_TIME_MULTIPLIER = 0.8
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 var main = null
 var player = null
+var home_position = Vector3.ZERO
 var agent = null
 var bite_timer = 0.0
 var path_timer = 0.0
+var patrol_wait_timer = 0.0
+var patrol_target_active = false
 var stun_timer = 0.0
 var knockback = Vector3.ZERO
 
@@ -49,6 +53,7 @@ func _ready():
 	# the player's sword looks for zombies in this group
 	add_to_group("zombies")
 	main = get_tree().current_scene
+	home_position = global_position
 	# remember the full health, for the boss bar
 	max_health = health
 	# find the player in the main scene
@@ -103,7 +108,20 @@ func _physics_process(delta):
 			boss_bar_shown = true
 			main.show_boss_bar(boss_name, max_health, health)
 
-		if distance < BITE_DISTANCE:
+		var player_offset_from_home = player.global_position - home_position
+		player_offset_from_home.y = 0
+		var player_inside_home_area = Vector2(player_offset_from_home.x, player_offset_from_home.z).length() <= home_radius
+
+		var zombie_offset_from_home = global_position - home_position
+		zombie_offset_from_home.y = 0
+		var zombie_inside_home_area = Vector2(zombie_offset_from_home.x, zombie_offset_from_home.z).length() <= home_radius
+
+		if not is_boss and (not player_inside_home_area or not zombie_inside_home_area):
+			var return_to_home = home_position - global_position
+			return_to_home.y = 0
+			if return_to_home.length() > 0.6:
+				direction = return_to_home.normalized()
+		elif distance < BITE_DISTANCE:
 			# close enough: face the player and bite every BITE_TIME seconds
 			rotation.y = atan2(to_player.x, to_player.z)
 			var attack_damage = bite_damage
@@ -118,6 +136,8 @@ func _physics_process(delta):
 				main.damage_player(attack_damage)
 		elif distance < see_distance:
 			direction = get_chase_direction(to_player, delta)
+		else:
+			direction = get_patrol_direction(delta)
 
 	if direction != Vector3.ZERO:
 		var movement_speed = speed
@@ -166,6 +186,33 @@ func get_chase_direction(to_player, delta):
 		return to_player.normalized()
 	return way.normalized()
 
+
+func get_patrol_direction(delta):
+		if is_boss or not main.nav_ready:
+			return Vector3.ZERO
+
+		if patrol_wait_timer > 0:
+			patrol_wait_timer -= delta
+			return Vector3.ZERO
+
+		if not patrol_target_active:
+			var angle = randf() * TAU
+			var radius = sqrt(randf()) * home_radius * 0.55
+			var target = home_position + Vector3(cos(angle) * radius, 0, sin(angle) * radius)
+			agent.target_position = NavigationServer3D.map_get_closest_point(agent.get_navigation_map(), target)
+			patrol_target_active = true
+
+		if agent.is_navigation_finished():
+			patrol_target_active = false
+			patrol_wait_timer = randf_range(1.0, 2.5)
+			return Vector3.ZERO
+
+		var next_spot = agent.get_next_path_position()
+		var way = next_spot - global_position
+		way.y = 0
+		if way.length() < 0.05:
+			return Vector3.ZERO
+		return way.normalized()
 func play_zombie_sound(sound: AudioStream):
 	if main == null:
 		return
