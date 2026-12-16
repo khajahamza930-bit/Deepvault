@@ -62,6 +62,7 @@ var boss_label = null
 var message_id = 0
 
 var hit_flash = null
+var hit_flash_tween = null
 var camera = null
 var shake_time = 0.0
 var shake_power = 0.0
@@ -578,13 +579,16 @@ func shake(power, time):
 	shake_time = time
 
 
-func flash_screen():
+func flash_screen(intensity = 0.35, fade_time = 0.4):
 	if hit_flash == null:
 		return
 
-	hit_flash.color.a = 0.35
-	var tween = create_tween()
-	tween.tween_property(hit_flash, "color:a", 0.0, 0.4)
+	if hit_flash_tween != null and hit_flash_tween.is_running():
+		hit_flash_tween.kill()
+
+	hit_flash.color.a = intensity
+	hit_flash_tween = create_tween()
+	hit_flash_tween.tween_property(hit_flash, "color:a", 0.0, fade_time)
 
 
 func drain_battery(amount):
@@ -612,6 +616,13 @@ func add_coin(amount):
 func update_label():
 	if coin_label != null:
 		coin_label.text = "Coins: " + str(coins) + "/" + str(total_coins)
+
+
+func trigger_zombie_jumpscare():
+	if game_over or game_won:
+		return
+	flash_screen(0.50, 0.32)
+	shake(0.17, 0.38)
 
 
 func damage_player(amount, can_block = true):

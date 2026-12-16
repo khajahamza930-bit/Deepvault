@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bxjykwo86j15y" path="res://brackeys_3d_game_assets/zombie/zombie_anim.gd" id="3_5ia6i"]
 [ext_resource type="PackedScene" uid="uid://bnuliypl0vhj5" path="res://brackeys_3d_game_assets/zombie/zombie_idle.glb" id="4_xx3wb"]
 [ext_resource type="PackedScene" uid="uid://bkdfhqm4qhl6g" path="res://brackeys_3d_game_assets/zombie/zombie_run.glb" id="5_j0wq0"]
+[ext_resource type="PackedScene" path="res://brackeys_3d_game_assets/zombie/zombie_jump.glb" id="6_attack"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l3c5t"]
 radius = 0.4
@@ -17,6 +18,7 @@ script = ExtResource("1_w2xga")
 script = ExtResource("3_5ia6i")
 idle_scene = ExtResource("4_xx3wb")
 run_scene = ExtResource("5_j0wq0")
+attack_scene = ExtResource("6_attack")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1842083825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

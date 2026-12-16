@@ -16,6 +16,12 @@ const BOSS_ROAR_SOUND = preload("res://Audio/sfxmint-monster-roar-01.wav")
 
 const BITE_DISTANCE = 1.2    # zombie can bite the player inside this distance
 const BITE_TIME = 1.0        # seconds between two bites
+
+const NORMAL_ATTACK_WINDUP = 0.40
+const NORMAL_ATTACK_DURATION = 0.72
+const NORMAL_ATTACK_LUNGE_DELAY = 0.42
+const NORMAL_ATTACK_LUNGE_DURATION = 0.16
+const NORMAL_ATTACK_LUNGE_DISTANCE = 0.15
 const KNOCKBACK_POWER = 6.0  # how hard a hit pushes the zombie back
 const PATH_TIME = 0.5        # how often the way to the player is updated
 const STUN_TIME = 0.3        # seconds a zombie cannot move or bite after a hit
@@ -46,6 +52,13 @@ var patrol_target = Vector3.ZERO
 var patrol_wait_timer = 0.0
 var patrol_target_active = false
 var stun_timer = 0.0
+var normal_attack_active = false
+var normal_attack_timer = 0.0
+var normal_attack_hit_timer = 0.0
+var normal_attack_hit_done = false
+var normal_attack_direction = Vector3.ZERO
+var normal_attack_lunge_timer = 0.0
+var normal_attack_lunge_started = false
 var knockback = Vector3.ZERO
 
 var max_health = 3
@@ -104,6 +117,57 @@ func _physics_process(delta):
 		knockback = knockback.move_toward(Vector3.ZERO, 20.0 * delta)
 		model.play_clip("idle")
 		move_and_slide()
+		_keep_normal_zombie_inside_home()
+		_keep_boss_inside_arena()
+		return
+
+
+	if normal_attack_active:
+		normal_attack_timer -= delta
+
+		if player != null:
+			var attack_to_player = player.global_position - global_position
+			attack_to_player.y = 0
+			if attack_to_player.length() > 0.01:
+				rotation.y = atan2(attack_to_player.x, attack_to_player.z)
+
+		# Begin the short lunge after the warning pause.
+		if not normal_attack_lunge_started and normal_attack_timer <= NORMAL_ATTACK_DURATION - NORMAL_ATTACK_LUNGE_DELAY:
+			normal_attack_lunge_started = true
+			normal_attack_lunge_timer = NORMAL_ATTACK_LUNGE_DURATION
+
+		if normal_attack_lunge_started and normal_attack_lunge_timer > 0.0:
+			var lunge_speed = NORMAL_ATTACK_LUNGE_DISTANCE / NORMAL_ATTACK_LUNGE_DURATION
+			velocity.x = normal_attack_direction.x * lunge_speed + knockback.x
+			velocity.z = normal_attack_direction.z * lunge_speed + knockback.z
+			normal_attack_lunge_timer -= delta
+		else:
+			velocity.x = knockback.x
+			velocity.z = knockback.z
+
+		if not normal_attack_hit_done:
+			normal_attack_hit_timer -= delta
+			if normal_attack_hit_timer <= 0.0:
+				normal_attack_hit_done = true
+				if player != null and main != null:
+					var hit_offset = player.global_position - global_position
+					hit_offset.y = 0
+					if hit_offset.length() <= BITE_DISTANCE + 0.25:
+						main.damage_player(bite_damage)
+						main.trigger_zombie_jumpscare()
+
+		knockback = knockback.move_toward(Vector3.ZERO, 20.0 * delta)
+
+		if normal_attack_timer <= 0.0:
+			normal_attack_active = false
+			normal_attack_lunge_timer = 0.0
+			normal_attack_lunge_started = false
+			model.play_clip("idle")
+		else:
+			model.play_attack()
+
+		move_and_slide()
+		_keep_normal_zombie_inside_home()
 		_keep_boss_inside_arena()
 		return
 
@@ -149,11 +213,15 @@ func _physics_process(delta):
 			direction = get_navigation_direction(home_position, delta, true)
 		elif distance < BITE_DISTANCE:
 			rotation.y = atan2(to_player.x, to_player.z)
-			var attack_damage = bite_damage
-			var attack_interval = BITE_TIME
 			if bite_timer <= 0:
-				bite_timer = attack_interval
-				main.damage_player(attack_damage)
+				bite_timer = BITE_TIME
+				normal_attack_active = true
+				normal_attack_timer = NORMAL_ATTACK_DURATION
+				normal_attack_hit_timer = NORMAL_ATTACK_WINDUP
+				normal_attack_hit_done = false
+				normal_attack_direction = to_player.normalized()
+				normal_attack_lunge_timer = 0.0
+				normal_attack_lunge_started = false
 		elif distance < see_distance:
 			direction = get_chase_direction(to_player, delta)
 		else:
@@ -170,10 +238,14 @@ func _physics_process(delta):
 	else:
 		velocity.x = knockback.x
 		velocity.z = knockback.z
-		model.play_clip("idle")
+		if normal_attack_active:
+			model.play_attack()
+		else:
+			model.play_clip("idle")
 
 	knockback = knockback.move_toward(Vector3.ZERO, 20.0 * delta)
 	move_and_slide()
+	_keep_normal_zombie_inside_home()
 	_keep_boss_inside_arena()
 
 func _keep_boss_inside_arena():
@@ -194,6 +266,21 @@ func _keep_boss_inside_arena():
 		knockback.z = 0.0
 
 	global_position = clamped_position
+func _keep_normal_zombie_inside_home():
+	if is_boss or home_radius <= 0.0:
+		return
+	var offset = global_position - home_position
+	offset.y = 0.0
+	var allowed_radius = maxf(0.0, home_radius - 0.15)
+	if offset.length() > allowed_radius:
+		var clamped_offset = offset.normalized() * allowed_radius
+		global_position.x = home_position.x + clamped_offset.x
+		global_position.z = home_position.z + clamped_offset.z
+		velocity.x = 0.0
+		velocity.z = 0.0
+		knockback.x = 0.0
+		knockback.z = 0.0
+
 # works out which way to walk to reach the player
 func get_chase_direction(to_player, delta):
 	# The Brute King keeps his direct movement inside his arena.
@@ -313,6 +400,14 @@ func take_damage(amount):
 	# if the zombie is already dead, stop here
 	if dead:
 		return
+
+	# A hit interrupts a normal zombie's attack.
+	if not is_boss:
+		normal_attack_active = false
+		normal_attack_timer = 0.0
+		normal_attack_hit_timer = 0.0
+		normal_attack_lunge_timer = 0.0
+		normal_attack_lunge_started = false
 	health -= amount
 	if health > 0:
 		play_zombie_sound(ZOMBIE_HURT_SOUND)
