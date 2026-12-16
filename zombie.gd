@@ -17,7 +17,7 @@ const BOSS_ROAR_SOUND = preload("res://Audio/sfxmint-monster-roar-01.wav")
 const BITE_DISTANCE = 1.2    # zombie can bite the player inside this distance
 const BITE_TIME = 1.0        # seconds between two bites
 const KNOCKBACK_POWER = 6.0  # how hard a hit pushes the zombie back
-const PATH_TIME = 0.3        # how often the way to the player is updated
+const PATH_TIME = 0.5        # how often the way to the player is updated
 const STUN_TIME = 0.3        # seconds a zombie cannot move or bite after a hit
 
 # Brute King second phase.
@@ -37,6 +37,12 @@ var home_position = Vector3.ZERO
 var agent = null
 var bite_timer = 0.0
 var path_timer = 0.0
+var navigation_target = Vector3.ZERO
+var navigation_target_position = Vector3.ZERO
+var navigation_target_valid = false
+var navigation_path_wait_frames = 0
+var navigation_arrived = false
+var patrol_target = Vector3.ZERO
 var patrol_wait_timer = 0.0
 var patrol_target_active = false
 var stun_timer = 0.0
@@ -140,10 +146,7 @@ func _physics_process(delta):
 			else:
 				direction = Vector3.ZERO
 		elif not player_inside_home_area or not zombie_inside_home_area:
-			var return_to_home = home_position - global_position
-			return_to_home.y = 0
-			if return_to_home.length() > 0.6:
-				direction = return_to_home.normalized()
+			direction = get_navigation_direction(home_position, delta, true)
 		elif distance < BITE_DISTANCE:
 			rotation.y = atan2(to_player.x, to_player.z)
 			var attack_damage = bite_damage
@@ -193,58 +196,107 @@ func _keep_boss_inside_arena():
 	global_position = clamped_position
 # works out which way to walk to reach the player
 func get_chase_direction(to_player, delta):
-        # Boss bypasses navigation waypoints to avoid doorway bottlenecks.
+	# The Brute King keeps his direct movement inside his arena.
 	if is_boss:
 		return to_player.normalized()
-	# until the walking map is ready, walk straight at the player
-	if not main.nav_ready:
-		return to_player.normalized()
 
-	# update the target every PATH_TIME seconds
+	return get_navigation_direction(player.global_position, delta, true)
+
+
+func get_navigation_direction(target, delta, refresh_target = false):
+	navigation_arrived = false
+
+	if main == null or not main.nav_ready or agent == null:
+		return Vector3.ZERO
+
+	var nav_map = agent.get_navigation_map()
+
+	if not nav_map.is_valid():
+		return Vector3.ZERO
+
+	if NavigationServer3D.map_get_iteration_id(nav_map) == 0:
+		return Vector3.ZERO
+
 	path_timer -= delta
-	if path_timer <= 0:
+
+
+
+
+
+	if not navigation_target_valid or (refresh_target and path_timer <= 0.0 and navigation_target_position.distance_to(target) > 1.25):
+		var closest_target = NavigationServer3D.map_get_closest_point(nav_map, target)
+
+		if closest_target.distance_to(target) > 3.0:
+			navigation_target_valid = false
+			return Vector3.ZERO
+
+		agent.target_position = closest_target
+		navigation_target = closest_target
+		navigation_target_position = target
+		navigation_target_valid = true
+		navigation_path_wait_frames = 0
+		navigation_arrived = false
 		path_timer = PATH_TIME
-		agent.target_position = player.global_position
+		return Vector3.ZERO
 
-	# if there is no path, walk straight at the player
-	if agent.is_navigation_finished():
-		return to_player.normalized()
+	# Give the navigation server time to calculate the new path.
+	if navigation_path_wait_frames > 0:
+		navigation_path_wait_frames -= 1
+		return Vector3.ZERO
 
-	# walk to the next point of the path, ignoring height
+	# Update the navigation path once during this physics frame.
 	var next_spot = agent.get_next_path_position()
+	navigation_arrived = agent.is_navigation_finished()
+
+	if navigation_arrived:
+		return Vector3.ZERO
+
 	var way = next_spot - global_position
 	way.y = 0
+
 	if way.length() < 0.05:
-		return to_player.normalized()
+		return Vector3.ZERO
+
 	return way.normalized()
 
 
 func get_patrol_direction(delta):
-		if is_boss or not main.nav_ready:
+	if is_boss or main == null or not main.nav_ready:
+		return Vector3.ZERO
+
+	if patrol_wait_timer > 0:
+		patrol_wait_timer -= delta
+		return Vector3.ZERO
+
+	if not patrol_target_active:
+		var angle = randf() * TAU
+		var radius = sqrt(randf()) * home_radius * 0.55
+		var target = home_position + Vector3(cos(angle) * radius, 0, sin(angle) * radius)
+
+		var nav_map = agent.get_navigation_map()
+		if not nav_map.is_valid():
 			return Vector3.ZERO
 
-		if patrol_wait_timer > 0:
-			patrol_wait_timer -= delta
+		patrol_target = NavigationServer3D.map_get_closest_point(nav_map, target)
+
+		if patrol_target.distance_to(target) > 3.0:
 			return Vector3.ZERO
 
-		if not patrol_target_active:
-			var angle = randf() * TAU
-			var radius = sqrt(randf()) * home_radius * 0.55
-			var target = home_position + Vector3(cos(angle) * radius, 0, sin(angle) * radius)
-			agent.target_position = NavigationServer3D.map_get_closest_point(agent.get_navigation_map(), target)
-			patrol_target_active = true
+		patrol_target_active = true
+		navigation_target_valid = false
+		navigation_arrived = false
 
-		if agent.is_navigation_finished():
-			patrol_target_active = false
-			patrol_wait_timer = randf_range(1.0, 2.5)
-			return Vector3.ZERO
+	var direction = get_navigation_direction(patrol_target, delta)
 
-		var next_spot = agent.get_next_path_position()
-		var way = next_spot - global_position
-		way.y = 0
-		if way.length() < 0.05:
-			return Vector3.ZERO
-		return way.normalized()
+	if navigation_arrived:
+		patrol_target_active = false
+		patrol_wait_timer = randf_range(1.0, 2.5)
+		navigation_target_valid = false
+		navigation_path_wait_frames = 0
+		return Vector3.ZERO
+
+	return direction
+
 func play_zombie_sound(sound: AudioStream):
 	if main == null:
 		return
