@@ -1,5 +1,18 @@
 # Deepvault
 
+## Download
+
+[Download Deepvault for Windows](https://github.com/khajahamza930-bit/Deepvault/releases/latest)
+
+### Installation
+
+1. Download `Deepvault-Windows.zip`.
+2. Extract the ZIP file.
+3. Open the extracted `Deepvault` folder.
+4. Run `Deepvault.exe`.
+
+**Platform:** Windows 10/11 (64-bit).
+
 A small first-person 3D dungeon game made with **Godot 4.7**. Explore a stone hall and two side rooms, collect coins, and run from the zombies.
 
 > Add a screenshot or GIF here, for example: `![Gameplay](screenshots/gameplay.png)`
