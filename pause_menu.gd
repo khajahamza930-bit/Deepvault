@@ -58,14 +58,20 @@ func make_button(label_text, action):
 	button.pressed.connect(action)
 	return button
 
-func _input(event):
-	# the Esc key opens and closes the menu
-	if event.is_action_pressed("ui_cancel"):
-		# Esc inside the settings screen goes back to the pause menu
+func _input(event: InputEvent) -> void:
+	var escape_pressed := false
+
+	if event is InputEventKey:
+		escape_pressed = event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE)
+
+	var cancel_pressed := InputMap.has_action("ui_cancel") and event.is_action_pressed("ui_cancel")
+
+	if escape_pressed or cancel_pressed:
 		if visible and settings_panel.visible:
 			close_settings()
 		else:
 			toggle_pause()
+
 		get_viewport().set_input_as_handled()
 
 func toggle_pause():

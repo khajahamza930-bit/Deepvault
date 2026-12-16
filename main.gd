@@ -714,6 +714,8 @@ func win_game() -> void:
 
 	if player != null:
 		player.can_move = false
+		player.release_mouse()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 	var new_best = false
 
