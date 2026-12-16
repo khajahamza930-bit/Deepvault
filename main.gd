@@ -25,6 +25,7 @@ var tired = false
 var has_key = false
 var game_over = false
 var game_won = false
+var boss_defeated = false
 
 var blocking = false
 var shield = null
@@ -619,10 +620,6 @@ func add_coin(amount):
 	coins += amount
 	update_label()
 
-	if coins >= total_coins:
-		win_game()
-
-
 func update_label():
 	if coin_label != null:
 		coin_label.text = "Coins: " + str(coins) + "/" + str(total_coins)
@@ -693,13 +690,27 @@ func player_died():
 	get_tree().reload_current_scene()
 
 
-func win_game():
+func on_boss_defeated() -> void:
+	if boss_defeated:
+		return
+
+	boss_defeated = true
+	print("BRUTE KING DEFEATED!")
+	show_message("BRUTE KING DEFEATED!", 3.0)
+	check_victory_conditions()
+
+
+func check_victory_conditions() -> void:
+	if boss_defeated and treasure_claimed:
+		win_game()
+
+
+func win_game() -> void:
 	if game_over or game_won:
 		return
 
 	game_won = true
-
-	print("You found all the coins! YOU WIN, time: ", format_time(elapsed))
+	print("DEEPVAULT CONQUERED! Time: ", format_time(elapsed))
 
 	if player != null:
 		player.can_move = false
@@ -712,19 +723,109 @@ func win_game():
 		save_best_time()
 
 	update_time_label()
+	create_victory_screen(new_best)
 
-	if win_label != null:
-		win_label.text = "YOU WIN\nTime: " + format_time(elapsed)
 
-		if new_best:
-			win_label.text += "\nNEW BEST TIME!"
+func create_victory_screen(new_best: bool) -> void:
+	var hud = find_child("HUD", true, false)
 
-		win_label.visible = true
+	if hud == null:
+		if win_label != null:
+			win_label.text = "DEEPVAULT CONQUERED!\nTime: " + format_time(elapsed)
+			win_label.visible = true
+		print("HUD not found. Displaying basic victory label.")
+		return
 
-	await get_tree().create_timer(4.0).timeout
+	var overlay = Control.new()
+	overlay.name = "VictoryScreen"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(overlay)
+
+	var background = ColorRect.new()
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.color = Color(0.015, 0.02, 0.035, 0.96)
+	background.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(background)
+
+	var center = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(620, 430)
+
+	var panel_style = StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.07, 0.09, 1.0)
+	panel_style.border_color = Color(0.65, 0.48, 0.20, 1.0)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(14)
+	panel_style.content_margin_left = 38
+	panel_style.content_margin_right = 38
+	panel_style.content_margin_top = 32
+	panel_style.content_margin_bottom = 32
+	panel.add_theme_stylebox_override("panel", panel_style)
+	center.add_child(panel)
+
+	var layout = VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 18)
+	panel.add_child(layout)
+
+	var title = Label.new()
+	title.text = "DEEPVAULT CONQUERED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 36)
+	title.add_theme_color_override("font_color", Color(0.88, 0.69, 0.31))
+	layout.add_child(title)
+
+	var subtitle = Label.new()
+	subtitle.text = "The Brute King has fallen.\nThe Legendary Treasure is yours."
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 19)
+	subtitle.add_theme_color_override("font_color", Color(0.85, 0.87, 0.90))
+	layout.add_child(subtitle)
+
+	var stats = Label.new()
+	stats.text = "COMPLETION TIME\n" + format_time(elapsed) + "\n\nCOINS COLLECTED\n" + str(coins) + " / " + str(total_coins)
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats.add_theme_font_size_override("font_size", 23)
+	stats.add_theme_color_override("font_color", Color(0.92, 0.92, 0.92))
+	layout.add_child(stats)
+
+	var best_label = Label.new()
+	if new_best:
+		best_label.text = "NEW BEST TIME!"
+	else:
+		best_label.text = "Best time: " + format_time(best_time)
+	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	best_label.add_theme_font_size_override("font_size", 18)
+	best_label.add_theme_color_override("font_color", Color(0.45, 0.85, 0.55))
+	layout.add_child(best_label)
+
+	var buttons = HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 20)
+	layout.add_child(buttons)
+
+	var play_button = Button.new()
+	play_button.text = "PLAY AGAIN"
+	play_button.custom_minimum_size = Vector2(190, 48)
+	play_button.pressed.connect(restart_after_victory)
+	buttons.add_child(play_button)
+
+	var menu_button = Button.new()
+	menu_button.text = "MAIN MENU"
+	menu_button.custom_minimum_size = Vector2(190, 48)
+	menu_button.pressed.connect(return_to_main_menu)
+	buttons.add_child(menu_button)
+
+
+func restart_after_victory() -> void:
 	get_tree().reload_current_scene()
 
 
+func return_to_main_menu() -> void:
+	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
 
 func play_game_sound(sound: AudioStream, volume_db: float = -5.0) -> void:
 	var audio = AudioStreamPlayer.new()
@@ -780,6 +881,7 @@ func update_legendary_treasure() -> void:
 			"LEGENDARY TREASURE DISCOVERED!\nSword upgraded to Level " + str(sword_level),
 			4.0
 		)
+		check_victory_conditions()
 
 
 # SECRET MECHANISM

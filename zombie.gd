@@ -497,6 +497,8 @@ func die():
 		main.hide_boss_bar()
 		main.show_message("The boss is dead!", 3.0)
 		main.heal_player(50)
+		if main != null and main.has_method("on_boss_defeated"):
+			main.on_boss_defeated()
 	# turn the collision off so the dead zombie does not block the way
 	var body_shape = get_node_or_null("CollisionShape3D")
 	if body_shape != null:
