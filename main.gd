@@ -6,6 +6,7 @@ const SECRET_DOOR_SOUND = preload("res://Audio/doorOpen_1.ogg")
 const CHEST_OPEN_SOUND = preload("res://Audio/knifeSlice.ogg")
 const TREASURE_REWARD_SOUND = preload("res://Audio/knifeSlice2.ogg")
 const PLAYER_HURT_SOUND = preload("res://Audio/soundza-pain-grunt.wav")
+const ZOMBIE_JUMPSCARE_SOUND = preload("res://Audio/sfxmint-monster-roar-01.wav")
 
 # the red warning starts at this health
 const LOW_HEALTH = 35
@@ -66,6 +67,8 @@ var hit_flash_tween = null
 var camera = null
 var shake_time = 0.0
 var shake_power = 0.0
+var shake_duration = 0.0
+var zombie_jumpscare_cooldown = 0.0
 
 var bob_phase = 0.0
 var bob_amount = 0.0
@@ -331,6 +334,9 @@ func apply_settings():
 
 
 func _process(delta):
+	if zombie_jumpscare_cooldown > 0.0:
+		zombie_jumpscare_cooldown = max(0.0, zombie_jumpscare_cooldown - delta)
+
 	update_timer(delta)
 	update_block(delta)
 	update_stamina(delta)
@@ -338,7 +344,6 @@ func _process(delta):
 	update_darkness(delta)
 	update_low_health(delta)
 	update_legendary_treasure()
-
 
 func update_block(delta):
 	var can_block = not tired and stamina > 0.0 and not game_over and not game_won
@@ -398,10 +403,15 @@ func update_camera(delta):
 	var offset_y = sin(bob_phase * 2.0) * 0.035 * bob_amount
 	var offset_x = sin(bob_phase) * 0.02 * bob_amount
 
-	if shake_time > 0:
-		shake_time -= delta
-		offset_x += randf_range(-shake_power, shake_power)
-		offset_y += randf_range(-shake_power, shake_power)
+	if shake_time > 0.0:
+		shake_time = max(0.0, shake_time - delta)
+		var shake_ratio = clamp(shake_time / max(shake_duration, 0.001), 0.0, 1.0)
+		var current_shake = shake_power * pow(shake_ratio, 1.5)
+		offset_x += randf_range(-current_shake, current_shake)
+		offset_y += randf_range(-current_shake, current_shake)
+	else:
+		shake_power = 0.0
+		shake_duration = 0.0
 
 	camera.h_offset = offset_x
 	camera.v_offset = offset_y
@@ -577,7 +587,7 @@ func give_key():
 func shake(power, time):
 	shake_power = power
 	shake_time = time
-
+	shake_duration = time
 
 func flash_screen(intensity = 0.35, fade_time = 0.4):
 	if hit_flash == null:
@@ -619,11 +629,13 @@ func update_label():
 
 
 func trigger_zombie_jumpscare():
-	if game_over or game_won:
+	if game_over or game_won or zombie_jumpscare_cooldown > 0.0:
 		return
-	flash_screen(0.50, 0.32)
-	shake(0.17, 0.38)
 
+	zombie_jumpscare_cooldown = 0.85
+	play_game_sound(ZOMBIE_JUMPSCARE_SOUND, -8.0)
+	flash_screen(0.62, 0.48)
+	shake(0.24, 0.52)
 
 func damage_player(amount, can_block = true):
 	if game_over or game_won:
@@ -714,10 +726,10 @@ func win_game():
 
 
 
-func play_game_sound(sound: AudioStream) -> void:
+func play_game_sound(sound: AudioStream, volume_db: float = -5.0) -> void:
 	var audio = AudioStreamPlayer.new()
 	audio.stream = sound
-	audio.volume_db = -5.0
+	audio.volume_db = volume_db
 	add_child(audio)
 	audio.finished.connect(audio.queue_free)
 	audio.play()

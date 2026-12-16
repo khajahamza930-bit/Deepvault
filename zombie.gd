@@ -216,6 +216,7 @@ func _physics_process(delta):
 			if bite_timer <= 0:
 				bite_timer = BITE_TIME
 				normal_attack_active = true
+				play_zombie_sound(ZOMBIE_HURT_SOUND, -7.0)
 				normal_attack_timer = NORMAL_ATTACK_DURATION
 				normal_attack_hit_timer = NORMAL_ATTACK_WINDUP
 				normal_attack_hit_done = false
@@ -384,13 +385,13 @@ func get_patrol_direction(delta):
 
 	return direction
 
-func play_zombie_sound(sound: AudioStream):
+func play_zombie_sound(sound: AudioStream, volume_db: float = 0.0):
 	if main == null:
 		return
 	var audio = AudioStreamPlayer.new()
 	audio.stream = sound
 	audio.bus = "Master"
-	audio.volume_db = 0.0
+	audio.volume_db = volume_db
 	main.add_child(audio)
 	audio.finished.connect(audio.queue_free)
 	audio.play()
