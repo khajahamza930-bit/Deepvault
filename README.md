@@ -1,226 +1,106 @@
 # Deepvault
 
+Deepvault is a first-person 3D dungeon game i made in Godot Engine 4.7.
+
+You explore a dark dungeon, fight zombies, avoid traps and collect coins. The goal is to find the secret room with the Legendary Treasure and beat the Brute King boss. You can do either one first, but you need to finish both to win.
+
 ## Download
 
-[Download Deepvault for Windows](https://github.com/khajahamza930-bit/Deepvault/releases/latest)
+You can grab the Windows build here: [Download Deepvault for Windows](https://github.com/khajahamza930-bit/Deepvault/releases/latest)
 
-### Installation
+1. Download `Deepvault-Windows.zip`
 
+2. Unzip it
 
+3. Open the folder and run `Deepvault.exe`
 
-Download Deepvault-Windows.zip
-
-Unzip
-
-Open the Deepvault folder.
-
-Run Deepvault.exe.
-
-
-
-Windows 10/11 (64-bit).
-
-
-
-Explore, battle and collect within a dungeon. Avoid various traps. Finally battle the Brute King in a climactic final battle.
-
-
-
-Defeat the Brute King and control the Legendary Treasure to successfully complete Deepvault.
-
-
-
-About
-
-Within Deepvault players explore a dungeon (containing enemies, treasure and traps) and control their health, energy and torch. Players then battle against the enemies.
-
-
-
-Following successful defeat of the Brute King (and taking control of the Legendary Treasure) an end of game screen is displayed.
-
-
+Works on Windows 10/11 (64-bit).
 
 ## Features
 
+* First-person 3D movement in a dark dungeon with audio
 
+* Zombie enemies that roam around and chase you
 
-First person 3D.
+* Brute King boss fight
 
-Black dungeon (with audio).
+* Sword attack and shield block
 
-Zombie enemies (both roaming and chasing).
+* Health, energy and torch to manage
 
-Battle with Brute King (boss).
+* Coins, treasure chests and refill items for health/torch
 
-Attack using sword – defend using shield.
+* Spike traps and blocked-off areas
 
+* Secret door leading to the Legendary Treasure
 
+* Interactive map
 
-Control health, energy and torch.
+* Main menu, pause menu, stopwatch and end screen
 
-Collect coins – open treasure chests.
+## Controls
 
-Items to replenish health and torch.
+* `W, A, S, D` - move
 
-Traps (including spikes) – and areas which cannot be accessed.
+* `Mouse` - look around
 
-Secret door – accesses a room which contains the Legendary Treasure.
+* `Space` - jump
 
-Map – interactive.
+* `Shift` - sprint
 
-Main menu.
+* `Left Click` - sword attack
 
+* `Right Click` - shield block
 
+* `E` - interact
 
-Pause – allows game play to be paused and then re-commenced.
+* `F` - toggle torch
 
-Stop watch – to track your quickest time.
+* `M` - toggle map
 
-End of game – displays information relating to successful completion of Deepvault.
+* `Esc` - pause
 
-Game play
+## Made with
 
-To successfully complete Deepvault players must:
+* Godot Engine 4.7
 
-explore (and survive) a dungeon;
+* GDScript
 
-battle zombies and collect coins;
+* Jolt Physics
 
-control health, energy and torch;
+* Forward Plus
 
-find the secret room containing treasure;
+* Git & GitHub
 
-defeat the Brute King; and
+## Folder structure
 
-take control of the Legendary Treasure.
-
-(Note – players can choose to either battle with the boss (prior to taking control of the treasure) or first take control of the treasure (and then later battle with the boss). In both cases players must complete both actions to successfully win at Deepvault.)
-
-Controls
-
-W, A, S, D – move
-
-Mouse – look around
-
-Space – jump
-
-Shift – sprint
-
-Left Mouse Button – attack (sword)
-
-Right Mouse Button – defend (shield)
-
-E – interact
-
-F – toggle torch on and off
-
-M – toggle map display
-
-Esc – pause (or restart) game
-
-Technologies
-
-Godot Engine 4.7
-
-GDScript
-
-Jolt Physics
-
-Forward Plus
-
-
-
-Git & GitHub
-
-Running
-
-Download (or clone) the project.
-
-Install Godot Engine (version 4.7 or newer).
-
-Start Godot Engine.
-
-Click on Import.
-
-[protected]
-
-```text
-
+```
 Deepvault/
-
-│
-
-├── Scenes/
-
-│ ├── Menu/
-
-│ ├── main_menu.tscn
-
-│ ├── zombie.tscn
-
-│ ├── chest.tscn
-
-│ └── ...
-
-│
-
-├── Audio/
-
-│ └── Game sound effects and ambience
-
-│
-
-├── brackeys_3d_game_assets/
-
-│ ├── protocontroller/
-
-│ └── zombie/
-
-│
-
+├── Scenes/                   (Menu, main_menu.tscn, zombie.tscn, chest.tscn, etc.)
+├── Audio/                    (sound effects and ambience)
+├── brackeys_3d_game_assets/  (protocontroller, zombie)
 ├── main.tscn
-
 ├── main.gd
-
 ├── zombie.gd
-
 ├── dungeon_builder.gd
-
 ├── minimap.gd
-
 ├── pause_menu.gd
-
 ├── spike_trap.gd
-
 ├── project.godot
-
 └── README.md
 
 ```
 
-Find the folder (for this project) that was downloaded.
+## How to run from source
 
-Click on project.godot.
+1. Download or clone this repo.
 
-Open the project. Then click on Play to run Deepvault.
+2. Open Godot Engine 4.7 (or newer).
 
-The main menu is the first scene to be displayed.
+3. Click **Import** and pick `project.godot` from the project folder.
 
-Project
+4. Once it loads, press Play. It starts on the main menu.
 
-An overview of the project is detailed below.
-
-Development
-
-Deepvault is a self started project which I am progressively developing. Within it I add new functionality for example extra game features, enemy intelligence, and design for the dungeon along with audio and graphics.
-
-It also allows me to further develop my skills in creating 3D games, and to learn more about GDScript, AI and game related functionality.
-
-Developer
-
-Khaja Ameen Uddin
-
-GitHub – khajahamza930-bit
-Project: Deepvault
 ## Note
-Please note that Deepvault is a self initiated project. As such some of its features and game functionality may alter during ongoing development.
+
+This is a personal project i am still working on to practice 3D game dev, GDScript and basic AI. Some things might change as i keep updating it.
